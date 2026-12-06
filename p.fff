@@ -1,0 +1,63 @@
+\begin{figure*}[hbt]
+\ifnextchar[{\eatarg}{}
+
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={\label{fig:means}Proactive and reactive control mean scores as a function of age. Error bars are standard errors. Data from Ileri-Tayar et al.~(2025).}]{p_files/figure-latex/means-1.pdf}}
+\caption{\label{fig:means}Proactive and reactive control mean scores as a function of age. Error bars are standard errors. Data from Ileri-Tayar et al.~(2025).}
+\end{figure*}
+\begin{figure*}[hbt]
+\ifnextchar[{\eatarg}{}
+
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={\label{fig:scatter}The effects of trial noise on sample correlations. A. Scatter plot of individual proactive and reactive control scores from Ileri-Tayar et al.~(2025), B. Hypothetical scatter of true scores. C. The attenuation of the relationship from excessive trial noise.}]{p_files/figure-latex/scatter-1.pdf}}
+\caption{\label{fig:scatter}The effects of trial noise on sample correlations. \textbf{A}. Scatter plot of individual proactive and reactive control scores from Ileri-Tayar et al.~(2025), \textbf{B}. Hypothetical scatter of true scores. \textbf{C}. The attenuation of the relationship from excessive trial noise.}
+\end{figure*}
+\begin{figure*}[hbt]
+\ifnextchar[{\eatarg}{}
+
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={\label{fig:coverage}Coverage of observed correlations. Each plot shows the result of a simulation of 1000 replicates. The blue line shows the observed correlation for each replicate simulation ordered from smallest to largest. The blue region shows the 95\% CI. The top row is without trial noise. The extent of the CIs decrease with the number of individuals, and the CIs remain centered on the true value of .5 retaining nominal coverage. The bottom row is with trial noise. Although the CIs decrease in extent, they fail to cover the true value at an increasing rate with increasing numbers of individuals. The plots show that the observed correlation is inconsistent in the face of trial noise.}]{p_files/figure-latex/coverage-1.pdf}}
+\caption{\label{fig:coverage}Coverage of observed correlations. Each plot shows the result of a simulation of 1000 replicates. The blue line shows the observed correlation for each replicate simulation ordered from smallest to largest. The blue region shows the 95\% CI. The top row is without trial noise. The extent of the CIs decrease with the number of individuals, and the CIs remain centered on the true value of .5 retaining nominal coverage. The bottom row is with trial noise. Although the CIs decrease in extent, they fail to cover the true value at an increasing rate with increasing numbers of individuals. The plots show that the observed correlation is inconsistent in the face of trial noise.}
+\end{figure*}
+\begin{figure*}[hbt]
+\ifnextchar[{\eatarg}{}
+
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={\label{fig:exam1}Example of regularization in a single task. A. Regularization is a shrinkage toward the grand mean. The bottom dots, labeled `T' are true values for individuals; observed means across individuals, labeled `O', are perturbed by noise leading to more variability than true values. Hierarchical estimates, labeled `H', provides for better estimation by shrinkage toward the grand mean. B. Hierarchical model estimates as a function of sample mean. The hierarchical estimates are linear with the observed means but less extreme and more shrunk toward the grand mean.}]{p_files/figure-latex/exam1-1.pdf}}
+\caption{\label{fig:exam1}Example of regularization in a single task. \textbf{A}. Regularization is a shrinkage toward the grand mean. The bottom dots, labeled `T' are true values for individuals; observed means across individuals, labeled `O', are perturbed by noise leading to more variability than true values. Hierarchical estimates, labeled `H', provides for better estimation by shrinkage toward the grand mean. \textbf{B.} Hierarchical model estimates as a function of sample mean. The hierarchical estimates are linear with the observed means but less extreme and more shrunk toward the grand mean.}
+\end{figure*}
+\begin{figure*}[hbt]
+\ifnextchar[{\eatarg}{}
+
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={\label{fig:exam2}Regularization across two tasks. A. Scatter plot of observed means across individuals. The correlation value, .44, is far below the true value. B. Univariate hierarchical approach provides for shrinkage to the grand mean (large point) but no disattenuation. C. Bivariate hierarchical approach provides for shrinkage to a regression line and yields appropriate disattenuation. D Estimates of correlation. The true value of .7 is indicated with the dashed vertical line. The upper point with a horizontal error bar is the observed correlation from observed means with a 95\% CI. This CI fails to cover the true value. The histogram is the posterior distribution of correlation from the bivariate model. It is well localized around the true value. The lower horizontal line at a density of .5 is the prior distribution on this correlation, and it is flat across all possible values. E-F. Plots of hierarchical estimates as a function of observed means show the degree of shrinkage from the model. The perturbations are not random but reflect the degree of shrinkage to a regression line.}]{p_files/figure-latex/exam2-1.pdf}}
+\caption{\label{fig:exam2}Regularization across two tasks. \textbf{A}. Scatter plot of observed means across individuals. The correlation value, .44, is far below the true value. \textbf{B}. Univariate hierarchical approach provides for shrinkage to the grand mean (large point) but no disattenuation. \textbf{C}. Bivariate hierarchical approach provides for shrinkage to a regression line and yields appropriate disattenuation. \textbf{D} Estimates of correlation. The true value of .7 is indicated with the dashed vertical line. The upper point with a horizontal error bar is the observed correlation from observed means with a 95\% CI. This CI fails to cover the true value. The histogram is the posterior distribution of correlation from the bivariate model. It is well localized around the true value. The lower horizontal line at a density of .5 is the prior distribution on this correlation, and it is flat across all possible values. \textbf{E-F}. Plots of hierarchical estimates as a function of observed means show the degree of shrinkage from the model. The perturbations are not random but reflect the degree of shrinkage to a regression line.}
+\end{figure*}
+\begin{figure*}[hbt]
+\ifnextchar[{\eatarg}{}
+
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={\label{fig:results1}Relationship between the proactive and reactive effects. A. Prior and posterior distributions for \textbackslash rho\_\{12\}, the model-based correlation parameter. Also shown as the upper point with horizontal error bars is the observed correlation. B. Model-based estimates of individual proactive control as a function of observed estimates of proactive control. C. Model-based estimates of individual reactive control as a function of observed estimates of reactive control. D-F. The relationship between reactive control and the size of the Stroop effect in the proactive control conditions.}]{p_files/figure-latex/results1-1.pdf}}
+\caption{\label{fig:results1}Relationship between the proactive and reactive effects. \textbf{A.} Prior and posterior distributions for \(\rho_{12}\), the model-based correlation parameter. Also shown as the upper point with horizontal error bars is the observed correlation. \textbf{B}. Model-based estimates of individual proactive control as a function of observed estimates of proactive control. \textbf{C}. Model-based estimates of individual reactive control as a function of observed estimates of reactive control. \textbf{D-F}. The relationship between reactive control and the size of the Stroop effect in the proactive control conditions.}
+\end{figure*}
+\begin{figure*}[hbt]
+\ifnextchar[{\eatarg}{}
+
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={\label{fig:other}A-C. Relationship between overall speed in the two auxiliary conditions. D-F. Relationship between the Stroop effect in the two auxiliary conditions.}]{p_files/figure-latex/other-1.pdf}}
+\caption{\label{fig:other}\textbf{A-C}. Relationship between overall speed in the two auxiliary conditions. \textbf{D-F}. Relationship between the Stroop effect in the two auxiliary conditions.}
+\end{figure*}
+\begin{figure*}[hbt]
+\ifnextchar[{\eatarg}{}
+
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={\label{fig:misspec}Assessment of model specification. A. Observed correlations when RT serves as the dependent variable. Note that the Stroop effects are moderately correlated across conditions and averages are highly correlated across conditions. The lack of correlation between effects and the average indicates that the additive specification is broadly correct. B. Observed correlations when the logarithm of RT serves as the dependent variable. The negative cross correlations between effects and averages is evidence against this multiplicative specification. C. Distribution of scaled observations. These observations were scaled within cells. This approach is equivalent to quantile averaging and works well for visualization. The shape is not overly skewed. D. The histogram is the observed distribution of standard deviations within cells. The line is the expected distribution under homogeneity, and the fact that the observed values are more dispersed serves as evidence for inhomogeneity of variance in the data. E. Sample and model correlation estimates under homogeneity with 50\% CIs. F. Sample and model correlation estimates under inhomogeneity with 50\% CIs.}]{p_files/figure-latex/misspec-1.pdf}}
+\caption{\label{fig:misspec}Assessment of model specification. \textbf{A}. Observed correlations when RT serves as the dependent variable. Note that the Stroop effects are moderately correlated across conditions and averages are highly correlated across conditions. The lack of correlation between effects and the average indicates that the additive specification is broadly correct. \textbf{B}. Observed correlations when the logarithm of RT serves as the dependent variable. The negative cross correlations between effects and averages is evidence against this multiplicative specification. \textbf{C}. Distribution of scaled observations. These observations were scaled within cells. This approach is equivalent to quantile averaging and works well for visualization. The shape is not overly skewed. \textbf{D}. The histogram is the observed distribution of standard deviations within cells. The line is the expected distribution under homogeneity, and the fact that the observed values are more dispersed serves as evidence for inhomogeneity of variance in the data. \textbf{E}. Sample and model correlation estimates under homogeneity with 50\% CIs. \textbf{F}. Sample and model correlation estimates under inhomogeneity with 50\% CIs.}
+\end{figure*}
+\begin{figure*}[hbt]
+\ifnextchar[{\eatarg}{}
+
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={\label{fig:gonthier}Reanalysis of Gonthier et al.~(2016) shows similar results to that of Ileri-Tayar et al.~(2025). The smaller sample size used in Gonthier et al.~results in substantial hierarchical shrinkage and corresponding uncertainty in the correlation posterior.}]{p_files/figure-latex/gonthier-1.pdf}}
+\caption{\label{fig:gonthier}Reanalysis of Gonthier et al.~(2016) shows similar results to that of Ileri-Tayar et al.~(2025). The smaller sample size used in Gonthier et al.~results in substantial hierarchical shrinkage and corresponding uncertainty in the correlation posterior.}
+\end{figure*}

@@ -1,0 +1,238 @@
+
+# Preliminaries
+
+Before applying the model, it is wise to understand the patterns in the data.  One property we immediately noticed was that data are among the least affected by trial noise that we know of.  We divided observations into cells, where a cell contains the replicate observations for a specific individual for a specific item type and congruency condition.  The standard deviation in these cells averaged , which is far less than the 175 ms expected value in typical Stroop tasks [@Haaf.etal.2024].  Why are these values less than typical?  We note that in the @Ileri-Tayar.etal.2025 experiment, vocal responses were collected with a voice key whereas in all the studies reviewed by @Haaf.etal.2024, manual responses were collected with a keyboard.  We suspect the mapping from color to key is less natural than that from color to spoken word.  We also observed that the standard deviation across these cells was fairly homogeneous.  The expected 95% confidence intervals across cells with no inhomogeneity is from xx to yy.  The observed values are only a tad wider, from xx to yy, which indicates no gross deviations from 
+
+
+
+
+
+
+```{r}
+datC=dat[dat$task<7,]
+max(datC$sub)
+# minimum of 5 responses per cell
+freqs=table(datC$sub,datC$task,datC$cond)
+#sort(freqs)
+idx <- which(freqs < 6, arr.ind = TRUE)
+datC=datC[!(datC$sub %in% idx[,1]),]
+datC$sub=as.numeric(as.factor(datC$sub))
+#max(datC$sub)
+m=tapply(datC$y,list(datC$sub,datC$task,datC$cond),mean)
+sd=tapply(datC$y,list(datC$sub,datC$task,datC$cond),sd)
+aveSD=sqrt(mean(sd^2))
+quantile(sd,c(.025,.975))
+
+
+pred=m[cbind(datC$sub,datC$task,datC$cond)]
+res=datC$y-pred
+
+plot(sd)
+plot(m,sd)
+cor(m,sd)
+hist(res)
+
+
+eff=m[,,2]-m[,,1]
+ave=(m[,,1]+m[,,2])/2
+all=cbind(eff,ave)
+corrplot(cor(all))
+
+m=tapply(log(datC$y),list(datC$sub,datC$task,datC$cond),mean)
+eff=m[,,2]-m[,,1]
+ave=(m[,,1]+m[,,2])/2
+all=cbind(eff,ave)
+corrplot(cor(all))
+```
+
+
+# Results
+
+```{r}
+library(arrow)
+library(posterior)
+
+writeChain <- function(mcmcChain, filename) {
+  draws <- posterior::as_draws_df(mcmcChain$BUGSoutput$sims.array)
+  param_cols <- setdiff(
+    names(draws)[vapply(draws, is.numeric, logical(1))],
+    c(".chain", ".iteration", ".draw"))
+  fields <- list()
+  for (nm in param_cols) {fields[[nm]] <- arrow::field(nm, arrow::float32())}
+  fields[[".chain"]]     <- arrow::field(".chain", arrow::int32())
+  fields[[".iteration"]] <- arrow::field(".iteration", arrow::int32())
+  fields[[".draw"]]      <- arrow::field(".draw", arrow::int32())
+
+  schema_spec <- arrow::schema(fields)
+  tab <- arrow::Table$create(draws)$cast(schema_spec)
+  arrow::write_parquet(
+    tab,
+    filename,
+    compression = "zstd"
+  )
+}
+
+restore_jags_sims <- function(draws_df) {
+  # 1. Convert to the rvars format (which groups alpha[1], alpha[2], etc.)
+  drws <- posterior::as_draws_rvars(draws_df)
+  
+  # 2. Extract raw data from each parameter
+  sims_list <- lapply(drws, function(x) {
+    raw <- posterior::draws_of(x)
+    
+    # If it's a simple vector (1D in rvars), draws_of returns a matrix [draws, 1]
+    # We want to ensure it feels like a standard JAGS matrix or array
+    return(raw)
+  })
+  
+  return(sims_list)
+}
+
+datC=dat[dat$task<7,]
+source('models.R')
+priorSIWall <- list(
+  a=c(rep(50,2),rep(100,4)),
+  b=c(rep(100,6),rep(200,6)),
+  aA=rep(700,6),
+  bA=rep(1000,6),
+  S=c(rep(30,2),rep(60,4)),
+  SA=rep(200,6))
+if (!file.exists("outAll.parquet")){
+  outAll=runSIWall(datC,prior=priorSIWall,M=10000)
+  writeChain(outAll,"outAll.parquet")
+  }
+draws_data <- arrow::read_parquet("outAll.parquet")
+outDraws <- posterior::as_draws_df(draws_data)
+outMCMC <- mcmc_list_obj <- coda::as.mcmc(draws_data)
+out <- restore_jags_sims(outDraws)
+```
+
+
+```{r}
+
+
+taskPlot=function(emp,mod,plotLab="",...){
+  o=order(emp)
+  I=length(emp)
+  plot(1:I,emp[o],axes=F,pch=19,col='red',typ='p',
+       xlab="Individual",...)
+  lines(1:I,mod[o],col='blue')
+  axis(2)
+  axis(1,at=c(1,I))
+  mtext(side=3,adj=0,plotLab)}
+
+
+I=max(datC$sub)
+m=tapply(datC$y,list(datC$sub,datC$task,datC$cond),mean)
+eff=m[,,2]-m[,,1]
+ave=(m[,,2]+m[,,1])/2
+pro=eff[,1]-eff[,2]
+reac=eff[,3]-eff[,4]
+reacMean=(eff[,3]+eff[,4])/2
+
+pTheta=apply(out$theta,2:3,mean)
+pEta=apply(out$eta,2:3,mean)
+pAlpha=apply(out$alpha,2:3,mean)
+M=dim(out$omega)[1]
+corMat=corMatA=out$omega
+for (m in 1:M){ 
+  corMat[m,,]=cov2cor(solve(out$omega[m,,]))
+  corMatA[m,,]=cov2cor(solve(out$omegaA[m,,]))}
+```
+
+
+```{r results, fig.cap="Individual-difference results.  Each row describes a different set of model outputs.  The top row is for average RT: the plots of individuals show that there is little effect of trial noise and observed correlations match model correlations.  The second row is for the Stroop effect.  Sample statistics are noise prone and sample correlations are attenuated; model-based shrinkage provides an appropriate means of disattenuation the correlation and computing measures of uncertainty.  The third row is for the proactive and reactive measure.  Here there is a distinct lack of variability in the proactive measure leading to a large degree of uncertainty in the resulting correlation estimate.  The final row shows the relationship between reactive control and the Stroop effect.  The correlation is well-localized around zero indicating a lack of relationship."}
+par(mfrow=c(4,3),mar=c(3,3,1.3,1),mgp=c(2,1,0))
+taskPlot(ave[,5],pAlpha[,5],plotLab="A",ylab="Average 1 (ms)",ylim=c(500,900))
+par(xpd=NA)
+taskPlot(ave[,6],pAlpha[,6],plotLab="B",ylab="Average 2 (ms)",ylim=c(500,900))
+histPlot(ave[,c(5,6)],corMatA[,5,6],top=30,plotLab="C")
+legend(-.6,25,legend=c("Observed","Model"),fill=c("red","blue"))
+taskPlot(eff[,5],pEta[,5],plotLab="D",ylab="Effect 1 (ms)")
+taskPlot(eff[,6],pEta[,6],plotLab="E",ylab="Effect 2 (ms)")
+histPlot(eff[,c(5,6)],corMat[,5,6],top=10,plotLab="F")
+
+taskPlot(pro,pEta[,1],plotLab="G",ylab="Proactive (ms)")
+taskPlot(reac,pEta[,2],plotLab="H",ylab="Reactive (ms)")
+histPlot(cbind(pro,reac),corMat[,1,2],top=2.5,plotLab="I")
+
+taskPlot(reacMean,pEta[,4],plotLab="J",ylab="Mean (ms)")
+taskPlot(reac,pEta[,2],plotLab="K",ylab="Effect (ms)")
+histPlot(cbind(reacMean,reac),corMat[,2,4],top=6,plotLab="L")
+```
+
+The key results of our analyses are summarized in Figure \ref{fig:results}.  These analyses make a series of relevant points regarding the ability to localize correlations, which we discuss sequentially.
+
+First, we focus on the correlation of average response times (RT) of the individuals.  The average response time across two Stroop tasks should be highly correlated as people who are fast on one Stroop task should be fast on another.  The question is about how well this correlation may be localized.  To explore the ability to localize average RT, we analyzed the average time to filler item types (filler-1 vs. filler-2).  The top row of Figure \ref{fig:results} shows the results.  Panel-A show the average RT of all (N=327) individuals for filler-1 items, sorted from fastest to slowest; Panel-B is the same, but for the filler-2 items.  The red points represent the observed sample means, while the blue lines are model estimates (posterior means) of $\alpha_{i5}$ and $\alpha_{i6}$, the filler-1 and filler-2 average RTs.  The key finding highlighted in these panels is that the model and sample statistics agree almost completely.  This agreement is a clear indicator that the trial noise is not that substantial, relative to the true variability among individuals. The individuals sampled in this dataset vary by several hundred milliseconds in average RT (~500-800 msec), and these differences are large relative to the trial noise in sample means.  The pattern is almost identical across both item types.  Panels A and B illustrate this pattern in a single parameter, the average RT estimates of filler-1 and filler-2 items, whereas Panel C refers to the correlation between the two parameters.  
+
+In Panel C, the plot displays both the prior and posterior distribution of the correlation coefficient between the two average RT parameters; the prior is represented by the flat green line, whereas the posterior is the blue histogram.  The posterior distribution is exceedingly narrow and centered at 0.87.  This high estimated correlation among average RT measures is quite expected.  Individuals who have fast RTs in one set of items also have fast RTs when measured on another set of items.  Also plotted, for comparison, is the observed sample correlation (red point) and the 95% confidence interval (CI; red horizontal error bar).  The central point of Panel C is the high agreement among the observed and HM-estimated correlations.  This pattern indicates that trial noise is not problematic for this quantity.   The data clearly have the resolution to capture and estimate the variation and covariation amongst average RT measures.
+
+Second, we focus on the classic Stroop interference effects observed among the individuals sampled on this color-word task, again using the filler item types as reasonable examples from which to capture these classic effects under two distinct conditions. These effects are shown on the second row.  Panel D show the Stroop effect for all (N=327) individuals on filler-1 items, sorted from fastest to slowest; Panel E is the same, but for the filler-2 items.  The red points represent the observed sample means, while the blue lines are model estimates (posterior means) of $\theta_{i5}$ and $\theta_{i6}$, which provide the Stroop congruency contrast estimates for filler-1 and filler-2 item types, respectively.  In this case, the pattern is qualitatively different than that observed for average RT.  In Panels D and E, it is easy to notice that that the blue line is both shrunken relative to the observed means (red points) and also that it has a prominent wiggly characteristic.  Both of these features serve as important diagnostic markers regarding the structure of the data.  The shrinkage of the posterior estimates indicates that the degree of trial noise is quite high relative to the variation in the Stroop effect.  The estimated Stroop effect in these sampled individuals ranges from 0 to 100 msec, and this between-individual variation is not that great in comparison to the trial noise.  Importantly, the wiggles should not be interpreted as actual noise in this analysis; instead, they reflect the effect of other potential parameters leaking into the estimates through disattenuated correlation.  In other words, the ordering of Stroop effect magnitude across individuals does not align well with the order of the observed Stroop effect estimates and must reflect the presence of other factors that are exerting influence on the effect magnitude.   These influences are what give rise to the wiggles and are a useful diagnostic signature of disattenuation.  
+
+Panel F illustrates the between-individual correlation across the two Stroop effects estimated in Panels D and E.  The correlation is high and relatively well-localized between 0.7 and 0.9.  This high correlation is not surprising---ndividuals who exhibit a large Stroop interference effect on one item type should show a large Stroop effect on other item types. Interestingly, however, the observed sample correlation (red point) is lower in value, and the confidence interval is substantially narrower than found in the HM-estimated posterior distribution.  This attenuation in both the mean and CI is the result of the data containing trial noise that is large relative to the true variation.  Yet with HM estimation and disattenuation, the data do have sufficient resolution to appropriately capture the $\approx 100$ ms of individual differences variation associated with Stroop interference effects. 
+
+Next, we focus on the key analysis of interest, that of the proactive and reactive control measures. In this case Panel G shows the observed pattern and model outputs for $\eta_{i1}$, reflecting the proactive effect, and Panel H shows the analogous observed pattern and model outputs for $\eta_{i2}$, reflecting the reactive effect.  In this analysis, unlike the ones discussed above, the shrinkage is extreme, particularly in Panel G.  This pattern indicates that almost all of the observed individual differences variation in the proactive effect is due to trial noise.  As a result, it is exceedingly difficult to localize the correlation, which is shown in Panel I.   Here, the 95% credible intervals of the posterior distribution, reflecting the model estimate of the correlation, range between -0.10 to 0.69.  Nevertheless, even though the localization is poor, we can be fairly sure that very high correlations (e.g., above 0.75), such as the ones present in the top two rows (Panels C and F), are not plausible.  Thus, it is possible to infer some separable individual differences variation between the proactive and reactive control effects. Yet the data do not afford the resolution to say much more than that about the estimated proactive and reactive control indices present in the Ileri-Tayar et al. (2025) dataset and study design.  
+
+The final row provides yet another contrasting example, this time focusing on the reactive control measure. Here, Panel K again illustrates the observed pattern and model outputs for $\eta_{i2}$, reflecting the reactive effect (i.e., duplicating Panel H), while Panel J plots the mean across the two reactive measures ($\eta_{i4}$). The correlation between these two variables, plotted in Panel L, looks somewhat similar to Panel I, in that the observed value (in red) is centered near zero, and has a narrow CI.  Yet in this case, the HM estimate, reflected in the posterior distribution, is quite different from the reactive – proactive correlation depicted in Panel I.  Instead, in Panel L the disattenuated correlation is well-localized, which indicates that the data do have sufficient resolution to capture the null relationship between the two parameters.  This null effect suggests that individuals with large reactive control effects, are equally likely to have large or small basic Stroop interference effects. Indeed, the null correlation between the reactive measure ($\eta_2$) and overall Stroop effects held for all appropriate correlations, not only with $\eta_{i4}$ (as shown), but also with $\eta_{i3}$, $\eta_{i5}$ and $\eta_{i6}$. To our knowledge, this finding is a new result, and as such warrants further investigation.  
+
+
+# Discussion
+
+We assess the claim from the DMC framework that measures of proactive and reactive control are semi-independent, and thus should exhibit at most weak correlations across individuals. Although the initial evidence for this claim was made in Gonthier et al (2016), our analysis reveals that conventional analyses are misleading and prone to overstatement. Through our case study of the Ileri-Tayar et al (2025) data set, we illustrate how hierarchical models provide the appropriate toolkit to obviate the flaws in conventional analysis. Specifically, HM methods allow researchers to determine when individual differences and associated correlations may or may not be well localized. The implications of this work for individual-differences research in cognitive psychology are as follows:
+
+From a substantive perspective, there are two results that support the separability of proactive and reactive control as stipulated in the DMC framework. First, although the proactive control measure is wildly affected by trial noise, the correlation between proactive and reactive control is most definitely bounded to be less than .75, indicating that there is some separability between the constructs. Second, reactive control measures do not correlate with Stroop effects indicating that they are a separable construct from generic control. These two results provide the firm individual-difference support for the DMC framework.
+
+One critical methodological implication of this work is that the usual sample correlation coefficients and 95% confidence intervals computed from individual differences data may be surprisingly misleading. These infelicities occur when the trial-by-trial variation in the data swamps the variation due to individual differences. The case study illustrates three qualitatively different data regimes. When individual variation is large relative to trial noise — as with average RT — sample methods and HM agree, and correlations are readily localized. When trial noise is substantial but not dominant — as with Stroop interference effects — HM disattenuates the correlation and widens the confidence interval appropriately. In this case, the sample correlation of .5 is too low and the CIs are so narrow they assuredly exclude the true value. The HM disattenuated correlation is .84 and it is localized to be between .71 and .93. When trial noise overwhelms individual variation — as with the proactive contrast — HM reveals a wide posterior that sample methods would mask with false precision. Researchers without HM methods are blind to which regime they are in and how to interpret their results.
+
+We cannot stress enough that consideration of trial noise is necessary for valid analysis. Researchers often ascribe to the illusion that they can offset the problem of noisy data by increasing the number of individuals. They cannot. Perhaps counter to intuition, the effects of trial noise actually get worse as the number of individuals increases, because researchers become more confident in an attenuated value [@Rouder.etal.a]. Simply put, trial noise is an important feature of the data that must be accounted for in analysis.
+The key to the hierarchical models is that they provide a bona-fide measure of uncertainty. Researchers may wish to plan before collecting data so that they have sufficient sample sizes to place limits on uncertainty. In doing so, we recommend researchers avoid calculations that do not appropriately account for the measurement error due to trial noise. Many power calculations, such as those reported in @Bonett.Wright.2000 and @Schonbrodt.Perugini.2013, only take into account the uncertainty associated with data acquired from finite samples of individuals; but the contribution of trial noise to measurement is not accounted for. The result is that the estimated power is far too liberal as the confidence intervals are far too small. Alternative methods that take into account trial noise include @Baker.etal.2021, @Rouder.Mehrvarz.2024, and @Rouder.etal.a. That said, this planning is purely optional. When uncertainty may be assessed as it is in Bayesian implementations of hierarchical models, then there is no minimum number of individuals or trials necessary for interpretation. When the number of individuals or trials is low, the uncertainty will be great, and this fact alone will prevent overgeneralization.
+
+In conclusion, this case study provides an important illustration of some of the misleading inferences that can arise from traditional methods of computing individual differences correlations. We show how an alternative approach, hierarchical modeling, provides a useful toolkit and blueprint for how to more validly estimate correlational values and properly diagnose the degree of uncertainty in these estimates. The HM toolkit is not exotic — it is simply correct. We encourage its adoption as a default in individual-differences research.
+
+
+# Declarations
+
+**Ethical Approval** N/A.
+
+**Funding** All authors were supported by ONR N00014-23-1-2792.
+
+**Data Availability**: Data are available at https://github.com/PerceptionCognitionLab/data0/tree/master/Ileri-Tayar-JEPG-2025.  
+
+**Code Availability**: Rmarkdown code for fitting the models, drawing the figures and typesetting the paper is available at https://osf.io/qrtcg/files/osfstorage.  
+  
+**Author Contributions:** JR and TB jointly conceived the project and wrote the manuscript.  JR developed the models and performed many of the analyses.  SY independently coded the analyses and performed robustness checks with different priors.
+
+\newpage
+
+# Appendix: Computational Methods
+
+Hierarchical models are conveniently analyzed in the Bayesian framework [@Lee.2011,@Rouder.Lu.2005] which entails prior specification.  The most consequential prior herein is that of $\bfSigma$. We chose the scaled inverse Wishart prior of @Huang.Wand.2013:
+$$
+\bfSigma \sim \mbox{Scaled Inverse Wishart}(2,\bfs).
+$$
+Here the shape parameter value of 2 results in a flat marginal prior on all correlation elements $\rho_{jj'}$, while the scale parameter $\bfs$, refers to the prior on $\bfsigma$, population standard deviation, which is a scaled half-$t$ (2 df) with as scale of $s_1$ for $\sigma_1$, $s_2$ for $\sigma_2$ and so on.  The disadvantage to the scaled inverse Wishart is that the posterior distribution of correlation do depend modestly on the scale choice $\bfs$ [@Yang.Rouder.2025].  To demonstrate this dependence does not affect the results, we explore alternative prior specifications in the Appendix.
+
+We placed a multivariate structured prior on $\alpha_{ij}$, the averaged speed.  Let $\bfalpha_{i}=(\alpha_{i1},\ldots,\alpha_{i6})'$ be a vector of scores for the $i$th person.  Then, the most straightforward specification is:
+$$
+\bfalpha_i \sim \mbox{N}_6(\bfmu_\alpha,\bfSigma_\alpha), \quad \bfSigma_\alpha \sim \mbox{Scaled Inverse Wishart}(2,\bfs_\alpha).
+$$
+
+
+**Priors**.  Priors are as follows.  The prior on trial noise was $\tau^2 \sim \mbox{Inverse Gamma}\left(\frac{1}{2},\frac{175^2}{2}\right)$, which is a broad fat-tailed distribution centered around 175 ms.  This 175 ms value is not critical at all, and it is the average value of trial noise from the large meta-analytic survey [@Haaf.etal.2024].  For average speeds, the prior means are $\mu_{\alpha_j} \sim \mbox{N}(700,1000^2)$ for all six task conditions.  These priors on average speed are broad in the one-second range and impose minimal constraint.  The marginal standard deviation across individuals was a positive half $t$-distribution with 2 degrees of freedom with scales given by $s_{\alpha_j} = 200$ ms for all tasks.  This setting is broad and captures that people will vary by potentially several hundreds of milliseconds in average speed.  For Stroop effects, the prior means are $\mu_j \sim \mbox{N}(100,200^2), \;j=3,4,5,6$ which are broad between say -100 to 300 ms and cover effectively the range of Stroop effects.  The marginal scale on variability between people is $s_{\alpha_j} = 60 \;j=3,4,5,6$ indicating that individual's Stroop effects may vary by as much as a few hundred ms or so.  For the contrasts, the prior means are $\mu_j \sim \mbox{N}(50,100^2), \;j=1,2$ which is half as big as the Stroop effect.  Likewise $s_j = 30 \;j=1,2$; individual's contrasts vary by at most 100 ms or so.
+
+**Prior Sensitivity**.  The prior settings that affects the posterior the most is $s_1$, the scale on proactive control.  The reason is that there is barely any variability in the data, and the prior for these data play an outsized role.  We took two actions to understand the sensitivity.  First, we placed a LKJ prior [@Lewandowski.etal.2009] on covariance $\bfSigma$ rather than a scaled inverse Wishart.  The LKJ has less dependence between scale settings and correlation results than does the scaled inverse Wishart, but it comes at the cost that a marginally flat prior on correlations is not possible [see @Yang.Rouder.2025].  Second, we reran the analysis with $s_1$ halved and doubled as these represent about as small and as large of values that we think are reasonable.  The LKJ prior showed similar results.  Halving and doubling $s_1$ only marginally affected the posteriors.
+
+**Implementation** The model was implemented in the `JAGS` language and executed in `R` through the `R2jags` package.  Four chains of 10000 iterations each were run; for each chain the first 1000 iterations were discarded as burn-in.  Convergence was assessed by the R-hat statistics [@Vehtari.etal.2021].  This statistic was less than 1.05 for all parameters, and less than 1.01 for 95% of the 5959 parameters.  The same statistic was applied to the LKJ priors which were estimated in PyMC with hybrid sampling.  Here, due to the benefits of hybrid sampling, all parameters exhibited an R-hat statistic less than 1.01.
+
+
+```{r,eval=F}
+rhat_table <- summarise_draws(draws_data, "rhat")
+eta_rhats <- rhat_table$rhat[grep("^eta", rhat_table$variable)]
+
+```
+
+\newpage
+
+# References
+
+

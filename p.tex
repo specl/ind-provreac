@@ -1,0 +1,646 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+  english,
+  ,man]{apa6}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+% Make \paragraph and \subparagraph free-standing
+\makeatletter
+\ifx\paragraph\undefined\else
+  \let\oldparagraph\paragraph
+  \renewcommand{\paragraph}{
+    \@ifstar
+      \xxxParagraphStar
+      \xxxParagraphNoStar
+  }
+  \newcommand{\xxxParagraphStar}[1]{\oldparagraph*{#1}\mbox{}}
+  \newcommand{\xxxParagraphNoStar}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+  \let\oldsubparagraph\subparagraph
+  \renewcommand{\subparagraph}{
+    \@ifstar
+      \xxxSubParagraphStar
+      \xxxSubParagraphNoStar
+  }
+  \newcommand{\xxxSubParagraphStar}[1]{\oldsubparagraph*{#1}\mbox{}}
+  \newcommand{\xxxSubParagraphNoStar}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+\makeatother
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+% definitions for citeproc citations
+\NewDocumentCommand\citeproctext{}{}
+\NewDocumentCommand\citeproc{mm}{%
+  \begingroup\def\citeproctext{#2}\cite{#1}\endgroup}
+\makeatletter
+ % allow citations to break across lines
+ \let\@cite@ofmt\@firstofone
+ % avoid brackets around text for \cite:
+ \def\@biblabel#1{}
+ \def\@cite#1#2{{#1\if@tempswa , #2\fi}}
+\makeatother
+\newlength{\cslhangindent}
+\setlength{\cslhangindent}{1.5em}
+\newlength{\csllabelwidth}
+\setlength{\csllabelwidth}{3em}
+\newenvironment{CSLReferences}[2] % #1 hanging-indent, #2 entry-spacing
+ {\begin{list}{}{%
+  \setlength{\itemindent}{0pt}
+  \setlength{\leftmargin}{0pt}
+  \setlength{\parsep}{0pt}
+  % turn on hanging indent if param 1 is 1
+  \ifodd #1
+   \setlength{\leftmargin}{\cslhangindent}
+   \setlength{\itemindent}{-1\cslhangindent}
+  \fi
+  % set entry spacing
+  \setlength{\itemsep}{#2\baselineskip}}}
+ {\end{list}}
+\usepackage{calc}
+\newcommand{\CSLBlock}[1]{\hfill\break\parbox[t]{\linewidth}{\strut\ignorespaces#1\strut}}
+\newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
+\ifLuaTeX
+\usepackage[bidi=basic,shorthands=off]{babel}
+\else
+\usepackage[bidi=default,shorthands=off]{babel}
+\fi
+\ifLuaTeX
+  \usepackage{selnolig} % disable illegal ligatures
+\fi
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+% Manuscript styling
+\usepackage{upgreek}
+\captionsetup{font=singlespacing,justification=justified}
+
+% Table formatting
+\usepackage{longtable}
+\usepackage{lscape}
+% \usepackage[counterclockwise]{rotating}   % Landscape page setup for large tables
+\usepackage{multirow}		% Table styling
+\usepackage{tabularx}		% Control Column width
+\usepackage[flushleft]{threeparttable}	% Allows for three part tables with a specified notes section
+\usepackage{threeparttablex}            % Lets threeparttable work with longtable
+
+% Create new environments so endfloat can handle them
+% \newenvironment{ltable}
+%   {\begin{landscape}\centering\begin{threeparttable}}
+%   {\end{threeparttable}\end{landscape}}
+\newenvironment{lltable}{\begin{landscape}\centering\begin{ThreePartTable}}{\end{ThreePartTable}\end{landscape}}
+
+% Enables adjusting longtable caption width to table width
+% Solution found at http://golatex.de/longtable-mit-caption-so-breit-wie-die-tabelle-t15767.html
+\makeatletter
+\newcommand\LastLTentrywidth{1em}
+\newlength\longtablewidth
+\setlength{\longtablewidth}{1in}
+\newcommand{\getlongtablewidth}{\begingroup \ifcsname LT@\roman{LT@tables}\endcsname \global\longtablewidth=0pt \renewcommand{\LT@entry}[2]{\global\advance\longtablewidth by ##2\relax\gdef\LastLTentrywidth{##2}}\@nameuse{LT@\roman{LT@tables}} \fi \endgroup}
+
+% \setlength{\parindent}{0.5in}
+% \setlength{\parskip}{0pt plus 0pt minus 0pt}
+
+% Overwrite redefinition of paragraph and subparagraph by the default LaTeX template
+% See https://github.com/crsh/papaja/issues/292
+\makeatletter
+\renewcommand{\paragraph}{\@startsection{paragraph}{4}{\parindent}%
+  {0\baselineskip \@plus 0.2ex \@minus 0.2ex}%
+  {-1em}%
+  {\normalfont\normalsize\bfseries\itshape\typesectitle}}
+
+\renewcommand{\subparagraph}[1]{\@startsection{subparagraph}{5}{1em}%
+  {0\baselineskip \@plus 0.2ex \@minus 0.2ex}%
+  {-\z@\relax}%
+  {\normalfont\normalsize\itshape\hspace{\parindent}{#1}\textit{\addperi}}{\relax}}
+\makeatother
+
+\makeatletter
+\usepackage{etoolbox}
+\patchcmd{\maketitle}
+  {\section{\normalfont\normalsize\abstractname}}
+  {\section*{\normalfont\normalsize\abstractname}}
+  {}{\typeout{Failed to patch abstract.}}
+\patchcmd{\maketitle}
+  {\section{\protect\normalfont{\@title}}}
+  {\section*{\protect\normalfont{\@title}}}
+  {}{\typeout{Failed to patch title.}}
+\makeatother
+
+\usepackage{xpatch}
+\makeatletter
+\xapptocmd\appendix
+  {\xapptocmd\section
+    {\addcontentsline{toc}{section}{\appendixname\ifoneappendix\else~\theappendix\fi: #1}}
+    {}{\InnerPatchFailed}%
+  }
+{}{\PatchFailed}
+\makeatother
+\keywords{Cognitive Control, Individual Differences, Hierarchical Models}
+\DeclareDelayedFloatFlavor{ThreePartTable}{table}
+\DeclareDelayedFloatFlavor{lltable}{table}
+\DeclareDelayedFloatFlavor*{longtable}{table}
+\makeatletter
+\renewcommand{\efloat@iwrite}[1]{\immediate\expandafter\protected@write\csname efloat@post#1\endcsname{}}
+\makeatother
+\usepackage{csquotes}
+\usepackage{bm}
+\usepackage{pcl}
+\usepackage{amsmath}
+\usepackage{setspace}
+\usepackage{mathtools}
+\usepackage[table]{xcolor}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  pdftitle={Identifying individual-difference correlations when the data are noisy: A case study of proactive and reactive control},
+  pdfauthor={Jeffrey N. Rouder1, Shanglin Yang1, \& Todd S. Braver2},
+  pdflang={en-EN},
+  pdfkeywords={\xmpquote{Cognitive Control, Individual Differences, Hierarchical Models}},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Identifying individual-difference correlations when the data are noisy: A case study of proactive and reactive control}
+\author{Jeffrey N. Rouder\textsuperscript{1}, Shanglin Yang\textsuperscript{1}, \& Todd S. Braver\textsuperscript{2}}
+\date{}
+
+
+\shorttitle{Correlation in High Noise Environments}
+
+\authornote{
+
+Version 2, August, 2026.
+
+Correspondence concerning this article should be addressed to Jeffrey N. Rouder. E-mail: \href{mailto:jrouder@uci.edu}{\nolinkurl{jrouder@uci.edu}}
+
+}
+
+\affiliation{\vspace{0.5cm}\textsuperscript{1} University of California, Irvine\\\textsuperscript{2} Washington University, St.~Louis}
+
+\abstract{%
+The Dual Mechanisms of Control (DMC) framework postulates two distinct modes of cognitive control. Proactive control is hypothesized to be anticipatory, engaged prior to stimulus onset, whereas reactive control is triggered by stimulus or response features. In the current study, we test a key prediction of this framework: that individual differences in proactive control and reactive control should be weakly correlated, if at all. This test is not straightforward as measurement error will systematically lower correlation values. Hence observing a small or null correlation is difficult to interpret. To address this challenge, we develop a hierarchical model that appropriately estimates measurement error and individual covariation simultaneously. Drawing on a recent large-sample dataset that experimentally dissociates proactive and reactive control during the Stroop color word task (Ileri-Tayar et al, 2025), we demonstrate that hierarchical-model-based analyses not only disattenuate correlations from the impact of measurement error noise, but also provide trustworthy credible intervals that are better suited for statistical inference. With measurement error properly estimated and removed, we find evidence that proactive and reactive control indices are only weakly related, consistent with the DMC framework. This work showcases the advantages of hierarchical models for individual differences research, by providing a blueprint for how researchers can accurately estimate correlations as well as measurement-related uncertainty in low-reliability task contexts.
+}
+
+
+
+\begin{document}
+\maketitle
+
+The sample correlation coefficient (Pearson, 1896) is one of the most powerful and important tools that psychological researchers have in their toolkit. For cognitive psychologists, the sample correlation can be used to test whether performance in one task is associated with performance in another. Yet for all its utility, there is a deep and well-known problem with sample correlations---measurement error (Spearman, 1904). In conventional cognitive experimental tasks, this measurement error reflects trial-to-trial variation (for example in response times), which we will hereafter refer to as trial noise. Critically, this trial noise has two specific deleterious impacts. First, the sample correlation coefficient will be \emph{attenuated}; that is, smaller than the true population value. Second, the associated confidence interval will under-estimate the true degree of uncertainty associated with the sample coefficient. In fact, classic confidence intervals reflect only the number of people and do not reflect the number of trials or the degree of trial noise. Of course, the size of these effects depends on the degree of trial noise. Unfortunately, cognitive tasks are notorious for their low reliability (Enkavi et al., 2019; Hedge, Powell, \& Sumner, 2018; Rouder, Chavez de la Peña, Mehrvarz, \& Vandekerckhove, 2023), meaning they are impacted by a high degree of trial noise. In the current study, we illustrate these two problematic effects through a concrete case study example.
+
+Our objective in this paper is to provide a methodological blueprint for how to best estimate correlations in task contexts impacted by a high degree of measurement noise. We argue that hierarchical modeling (HM) is best suited for this purpose, demonstrating through our case study example how HM approaches can successfully resolve both the attenuation and uncertainty under-estimation problems. We take as our case study example, a recent dataset acquired to provide a theoretical test of the Dual Mechanisms of Control (DMC) framework (Braver, 2012). In the DMC framework, cognitive control is postulated to operate in two qualitatively distinct modes: proactive and reactive. The proactive mode is anticipatory and sustained, with cognitive control engaged prior to the onset of an event, based on the expectation of high control demands. In contrast, reactive control is transient and stimulus-triggered, generated by relevant features of the event itself, which signal the need for control intervention. An important corollary of the DMC framework is that the proactive and reactive control modes are postulated to be distinct and are thus predicted to exhibit distinct profiles of individual differences variation. It is this prediction that we examine in the current study, through the use of individual differences correlational analyses.
+
+To assess the relations among proactive and reactive control, we make use of a recently acquired and published data set by Ileri-Tayar, Bugg, Dudey, and Braver (2025). The data set comprises a sample of 327 individuals performing different variants of the color-word Stroop task. The task paradigm was explicitly structured as a within-subjects design that comprised multiple different conditions to enable separate and independent estimates of proactive and reactive control within each individual. The primary goal of the original study was to demonstrate age-related dissociations between these proactive and reactive control measures. Here, we re-analyze the data to focus on individual differences among these measures. Our key question was to test the degree of individual differences correlation between the proactive and reactive measures, which the DMC framework predicts to be low (i.e., near zero), or even negative. In support, Gonthier, Braver, and Bugg (2016) report a sample correlation of -.26 between proactive and reactive control in a somewhat similar paradigm. Yet, as discussed above, a central challenge is to determine to what degree estimated correlations are attenuated by trial noise, and further how this impacts the certainty we have around point estimate value.
+
+\section{Conventional Analysis of Proactive and Reactive Control}\label{conventional-analysis-of-proactive-and-reactive-control}
+
+For our case study example, we investigate the relationship between the proactive and reactive control measures acquired by Ileri-Tayar et al. (2025) in their Stroop study. In this study design, one manipulation was the proportion of congruent items across a list or block of trials, called \emph{list-wide proportion congruency} (LWPC). It has been well-established that the magnitude of the Stroop effect varies with the proportion of congruent items (e.g., Logan \& Zbrodoff, 1979). The larger the proportion, the smaller the Stroop effect. The consensus explanation for this effect is that as the congruency proportion is increased, individuals adapt by relaxing their level of cognitive control. Why? Maintaining control requires cognitive effort and resources, and as it is less needed, it is deployed less. This type of control is proactive as it can be prepared and deployed before the onset of any one item in the list.
+
+There is a second manipulation designed to measure reactive control. Some of the display colors themselves are associated with high proportion congruency, whereas other colors are associated with low proportion congruency. This manipulation is \emph{item-specific proportion congruency} (ISPC), and it is interpreted to engage reactive control as control demands are available only after a specific color is perceptually encoded.
+
+Ileri-Tayar et al.~(2025) used a study design in which LWPC and ISPC manipulations were included in a carefully controlled manner that allowed proactive and reactive control to be rigorously dissociated in terms of behavioral measures. The problem of course is that increasing the ISPC of any one item in a list also increases the LWPC. To break this dependence, Ileri-Tayar et al.~specified certain colors as \emph{diagnostic}. No matter the LWPC of the block, the diagnostic colors, held constant across the experiment, were always presented as 50\% congruent and 50\% incongruent. Hence, the size of the Stroop effect on diagnostic items across lists with different LWPC reflects only proactive control differences as the reactive component, which reflects item specific effects, is held constant. The logic is reversed to isolate reactive control. Stroop effects were measured in items that varied in ISPC but had nearly matched LWPC. As a consequence of this study design and contrasts, the proactive and reactive control effects were measured independently within individuals as they involved completely distinct conditions.
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={\label{fig:means}Proactive and reactive control mean scores as a function of age. Error bars are standard errors. Data from Ileri-Tayar et al.~(2025).}]{p_files/figure-latex/means-1.pdf}}
+\caption{\label{fig:means}Proactive and reactive control mean scores as a function of age. Error bars are standard errors. Data from Ileri-Tayar et al.~(2025).}
+\end{figure}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={\label{fig:scatter}The effects of trial noise on sample correlations. A. Scatter plot of individual proactive and reactive control scores from Ileri-Tayar et al.~(2025), B. Hypothetical scatter of true scores. C. The attenuation of the relationship from excessive trial noise.}]{p_files/figure-latex/scatter-1.pdf}}
+\caption{\label{fig:scatter}The effects of trial noise on sample correlations. \textbf{A}. Scatter plot of individual proactive and reactive control scores from Ileri-Tayar et al.~(2025), \textbf{B}. Hypothetical scatter of true scores. \textbf{C}. The attenuation of the relationship from excessive trial noise.}
+\end{figure}
+
+The primary goal of Ileri-Tayar et al. (2025) was to examine age effects on proactive and reactive control. The researchers tested the key hypothesis that the proactive and reactive control metrics would exhibit dissociable effects of aging, with only the proactive control metric showing an age-related decrease that was hypothesized to be due to cognitive decline. Indeed, this pattern was observed, with Figure \ref{fig:means} illustrating the age pattern, presented in terms of group means. Yet the analysis of individual differences presents a complementary, and potentially more exacting test. An examination of the covariation between the proactive and reactive control effects across individuals can be observed in the scatterplot shown in Figure \ref{fig:scatter}A. The observed correlation is a paltry 0.06 with a 95\% confidence interval ranging from -0.05 to 0.17. If this result is taken at face value, it provides further support for the distinction between proactive and reactive control. Nevertheless, as we discuss next, the relationship between an observed sample correlation coefficient and the true estimate of individual differences correlation is not so straightforward.
+
+\section{The Problem of Interpreting Correlations In Experimental Designs}\label{the-problem-of-interpreting-correlations-in-experimental-designs}
+
+A nearly universal practice in the cognitive psychology literature is to compute sample correlations across individual scores derived from experimental contrasts. Researchers routinely treat these sample correlations as inferential, testing them against a null hypothesis of zero (no correlation) and computing 95\% confidence intervals around the estimated correlation coefficient. There is also a clear precedent for treating a low (near-zero) observed correlation as evidence for separate or disunified processes. As an example, Rey-Mermet, Gade, and Oberauer (2018) claimed that inhibition effects measured in several different task paradigms were disunified or separate, because the collection of observed correlations were small in value and non-significant when tested against the null hypothesis (of zero correlation).
+
+Yet this analytic approach is flawed. The central problem is that it does not account for trial noise, which as mentioned above, is a primary source of measurement error. Most critically, the effect of trial noise on observed correlations can be quite substantial. This issue is highlighted across Figures \ref{fig:scatter}B and \ref{fig:scatter}C. In Figure \ref{fig:scatter}B, a hypothetical relationship is shown between the true scores of proactive and reactive effects across individuals. The true score reflects the value that would be obtained if the researcher acquired an unfathomably large number of trials in each individual, thus producing precise effect estimates. The figure illustrates a pattern of highly correlated scores; from this pattern, the interpretation would be that there is a single process mediating both proactive and reactive control. Yet in real experiments we are not privy to these true scores. Instead, the observed scores that we obtain are the true scores perturbed by trial noise. Because the trial noise is uncorrelated variation, its effect is to move the scatter points in random directions; that is, to smear out the strong association. The degree of smearing will reflect both the degree of trial-by-trial variability and the number of trials acquired. If there are a very high number of trials, then the noise will have only a modest impact, so that the observed value will be close to the true value. However, if there are only a few trials acquired, then the noise will have strong impact, such that the observed value might be quite far from the true value. In Figure \ref{fig:scatter}C, we illustrate this effect, taking the true values generated in Figure \ref{fig:scatter}B, then adding a high degree of trial noise. The noise has almost completely smeared out the true association that was present, such that the scatterplot in Figure \ref{fig:scatter}C looks quite similar to the observed scatter and relationship plotted in Figure \ref{fig:scatter}A. This similarity and low observed correlation is present, even though we know that the ground truth (true scores) reflects a strong association between the two measures. In short, this graphical demonstration makes it clear why low observed correlation values cannot be interpreted at face value.
+
+Figure \ref{fig:scatter} provides a hypothetical example. It is fair to ask if this example is likely in practice. To explore the question, we performed a series of simulations with realistic settings. The settings come from a meta-analysis of a large corpus of conflict tasks provided by Haaf, Hoffstadt, and Lesche (2024). These authors collected 64 conflict-control data sets, and from these 64, we computed typical degrees of trial noise and typical variation of individuals scores using Rouder et al. (2023) and Rouder and Mehrvarz (2024). The typical cognitive-control effect, the difference between incongruent and congruent trials, in Haaf et al.'s corpus, is about 60 ms. The typical standard deviation for repeated trials within a person, task, and condition is about 175 ms. The typical variation in individuals true control effect is about 25 ms, meaning that 95\% of individuals have true control effects between 10 ms and 110 ms around the 60 ms.
+
+We simulated the case for two cognitive control tasks that truly correlate at \(\rho=.5\) where each individual ran 100 trials in the congruent and incongruent conditions in two tasks for a total of 400 simulated trials. The first set of simulations has no trial noise at all. For each simulation run, we drew true cognitive control scores from a bivariate normal with a mean of 60 ms in each task and a covariance matrix that reflected this true correlation value and a standard deviation of 25 ms, the value inspired by the Haaf et al.~corpus. In the first set of simulations, we document the case when there is no additional trial noise.\footnote{For the no-trial-noise case, each individual is characterized by two observed control scores, denoted \((d_{i1},d_{i2})'\) given by:
+  \[
+  \begin{pmatrix} d_{i1} \\ d_{i2} \end{pmatrix} \sim N_2\left(
+  \begin{pmatrix} 60 \\ 60 \end{pmatrix},\; 
+  \begin{pmatrix} 25^2 & .5\times 25^2\\
+  .5\times 25^2 & 25^2
+  \end{pmatrix}.
+  \right)
+  \]}
+
+The first question is how well does the observed correlation capture the true value of .5 for various numbers of individuals. The answer is shown in the top row of Figure \ref{fig:coverage}. We performed 1000 replicate simulations per panel, and the different panels are for different numbers of individuals, \(I\). On each replicate simulation an observed correlation is obtained as well as a 95\% confidence interval. These 1000 were ordered from smallest to largest and are displayed as the rising dark, thick line. They center around .5, the true value, which is indicated with a dashed line. The blue shaded area show the extent of the 95\% confidence interval for each observed correlation. They should cover the true value 95\% of the time. And they do; coverage rates are displayed as well and they nearly are the .95 target value. The trend across the three panels is expected as well. As the number of individuals increase, the precision of the estimate increases too. The more people, the better we can accurately locate the true value.
+
+The second set of simulations included trial noise, and the degree of trial noise, a standard deviation of 175 ms, was inspired by Haaf et al.'s (2024) corpus.\footnote{The standard deviation of the observed control score around the true value is \((\sqrt{2} \times 175 \mbox{ms})/\sqrt{100} \approx 24.7\)ms, where the factor of \(\sqrt{2}\) comes from the contrast of congruency conditions and the \(\sqrt{100}\) is the usual reduction from averaging over 100 trials. Because trial noise is random, it is uncorrelated, and inflates the diagonals of the covariance matrix:
+  \[
+  \begin{pmatrix} d_{i1} \\ d_{i2} \end{pmatrix} \sim N_2\left(
+  \begin{pmatrix} 60 \\ 60 \end{pmatrix},\; 
+  \begin{pmatrix} 25^2 + 24.7^2& .5\times 25^2\\
+  .5\times 25^2 & 25^2 + 24.7^2
+  \end{pmatrix}
+  \right).
+  \]} The results for the typical trial-noise case are shown in Figure \ref{fig:coverage}D-F, and they are troubling. As can be seen, the observed correlations are attenuated in that they center at a value of .25 rather than the true value .5. More concerning is the behavior of the confidence intervals. They no longer cover the true value at anywhere the nominal rate. Even worse, the coverage \emph{decreases} with \emph{increasing} numbers of individuals! This behavior is deeply concerning. When we as researchers perform analyses, we know we cannot estimate quantities perfectly. But our inference is based on accurate understanding of variation and the safety of knowing we can get better answers with more data. Here, both of these properties are dramatically violated. The estimate is worse than biased. Biased estimators are reasonable so long as the bias decreases to zero with increasing sample size. When the bias remains even with increasing sample size, the estimator is inconsistent. Here, we show in the face of trial noise, the inconsistency of the observed correlation. As serious scientists, we cannot accept inconsistent estimators.
+
+The problem of using observed correlations with experimental data is so deep and disconcerting that we do not recommend their use in tasks with multiple trials (Rouder, Mehrvarz, \& Schnuerch, 2026). The good news here is that estimation models may be specified to include trial noise. We show how to do so in the following section, and we hope the exercise highlights a convenient, analytic pipeline for these common cases.
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={\label{fig:coverage}Coverage of observed correlations. Each plot shows the result of a simulation of 1000 replicates. The blue line shows the observed correlation for each replicate simulation ordered from smallest to largest. The blue region shows the 95\% CI. The top row is without trial noise. The extent of the CIs decrease with the number of individuals, and the CIs remain centered on the true value of .5 retaining nominal coverage. The bottom row is with trial noise. Although the CIs decrease in extent, they fail to cover the true value at an increasing rate with increasing numbers of individuals. The plots show that the observed correlation is inconsistent in the face of trial noise.}]{p_files/figure-latex/coverage-1.pdf}}
+\caption{\label{fig:coverage}Coverage of observed correlations. Each plot shows the result of a simulation of 1000 replicates. The blue line shows the observed correlation for each replicate simulation ordered from smallest to largest. The blue region shows the 95\% CI. The top row is without trial noise. The extent of the CIs decrease with the number of individuals, and the CIs remain centered on the true value of .5 retaining nominal coverage. The bottom row is with trial noise. Although the CIs decrease in extent, they fail to cover the true value at an increasing rate with increasing numbers of individuals. The plots show that the observed correlation is inconsistent in the face of trial noise.}
+\end{figure}
+
+\section{A Hierarchical-Model Solution}\label{a-hierarchical-model-solution}
+
+One solution to the problem of attenuated and inconsistent estimates of correlation is to abandon the simple structure underlying the observed correlation in favor of a more appropriate structure that accounts for trial noise. The way to do this is to adopt \emph{hierarchical models} (Haines et al., 2025; Matzke et al., 2017; Rouder \& Haaf, 2019; Rouder \& Mehrvarz, 2024). By appropriately accounting for trial noise, HM methods provide a means to disattenuate correlations revealing accurate estimates. Furthermore, the use of HM methods can provide a measure of uncertainty that properly accounts for both the finite number of trials as well as the finite number of individuals in the statistical model. This degree of uncertainty is well calibrated in simulation (Mehrvarz \& Rouder, 2025; Rouder et al., 2023, 2026) and can be trusted to represent how well correlations may be localized.
+
+For this application, the hierarchical model has two levels, termed here a \emph{data level} and a \emph{latent level}. The data level is concerned with how trial noise affects the data. The latent level is concerned with how individual's true scores covary across tasks and conditions. Before we specify the model, we provide a small tutorial on how hierarchical models regularize data to improve estimation accuracy. Some experimental psychologists are already familiar with regularization and routinely use modern estimators such as lasso or hierarchical models to improve the accuracy of their estimates. These readers are invited to skip ahead. For many others, however, regularization may not yet be part of their toolkit, so a review may be helpful. The ideas in the following review are not new; they are standard in quantitative psychology, and our discussion follows closely that of Efron and Morris (1977) and Rouder and Mehrvarz (2026). We include it for readers who have not yet made the transition to regularized estimation in the hopes they do so soon.
+
+\subsection{How Hierarchical Models Regularize Estimates}\label{how-hierarchical-models-regularize-estimates}
+
+Over the last 40 years, there has been a pronounced movement in statistics towards regularized estimation (e.g., Casella \& Berger, 2002). Regularization describes how estimates should be adjusted by readily available external information to maximize accuracy. Examples of common regularized estimates include ridge regression, lasso estimation, empirical Bayes estimation, and hierarchical modeling.
+
+An example is helpful; suppose we wish to estimate the true speed of each of 200 individuals from a set of 10 response-time observations each. Figure \ref{fig:exam1}A shows three rows. The bottom row, denoted ``T'' is the true values for each of these 200 people, and it is what we wish to estimate. True values are the values we would obtain if we could collect a large number of trials from each individual. In these synthetic data, people are quite variable; their true scores range from 550 ms to 1100 ms. In any experiment, we observe a sample where each observation reflects this true value perturbed by noise. The second row, denoted ``O'', shows the observed mean across 10 observations per individual. By and large, these observations follow the true values, but because of trial noise they are not exactly at the true values nor in perfect correspondence. The observed means subtend a greater range than the true values which is a natural consequence of trial noise.
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={\label{fig:exam1}Example of regularization in a single task. A. Regularization is a shrinkage toward the grand mean. The bottom dots, labeled `T' are true values for individuals; observed means across individuals, labeled `O', are perturbed by noise leading to more variability than true values. Hierarchical estimates, labeled `H', provides for better estimation by shrinkage toward the grand mean. B. Hierarchical model estimates as a function of sample mean. The hierarchical estimates are linear with the observed means but less extreme and more shrunk toward the grand mean.}]{p_files/figure-latex/exam1-1.pdf}}
+\caption{\label{fig:exam1}Example of regularization in a single task. \textbf{A}. Regularization is a shrinkage toward the grand mean. The bottom dots, labeled `T' are true values for individuals; observed means across individuals, labeled `O', are perturbed by noise leading to more variability than true values. Hierarchical estimates, labeled `H', provides for better estimation by shrinkage toward the grand mean. \textbf{B.} Hierarchical model estimates as a function of sample mean. The hierarchical estimates are linear with the observed means but less extreme and more shrunk toward the grand mean.}
+\end{figure}
+
+The upper row, denoted ``H'', shows regularized estimates from a hierarchical model. The estimate is a weighted average of two parts: one part comes from the specific individual's data; another part, the regularization, comes from everyone else. The part from the individual is the observed mean, and it is heavily weighted in the example. The part from everybody else is the overall mean across all people, and it is lightly weighted. The effect is to shrink or pull the estimates toward the overall mean, and this pulling results on average in increased accuracy. In the example, the observed means miss their corresponding true values by 73 ms on average. The hierarchical estimators miss by only 61 ms on average, a reduction of 17\%.
+
+What factors affect the degree of shrinkage? There are three, and they work in concert. One is the degree of trial noise, and increases in trial noise result in more shrinkage. Another is the spread of variation in true means. The bigger the spread, the less relevant trial noise is in localizing these means, and the smaller the shrinkage. The last factor is the number of trials per individual. The greater the number, the more informative the sample mean and the less the shrinkage.
+
+Figure \ref{fig:exam1}B shows a plot that is useful in understanding how shrinkage affects estimation. It is the hierarchical estimate as a function of observed mean. As can be seen there is a perfect linear relationship as the hierarchical estimate is a weighted average of the observed mean and the grand mean. In the one-variable case, then, hierarchical models simply rescale estimates around the grand mean.
+
+The question then is how to use hierarchical models to improve the estimate of correlation across two variables. Figure \ref{fig:exam2}A shows a scatter plot of observed means. The true correlation that generated this plot is .7 in value, and the attenuation from trial noise results in an observed correlation of only .44 in value. Figure \ref{fig:exam2}B shows a simple hierarchical approach where the above model is applied to both variables separately (a \emph{univariate} approach). The shrinkage here is to the grand mean, which is denoted by the large point in the center of the plot. This univariate approach, however, does not offer any improvement in the estimate of correlation. The reason why is straightforward and related to the perfect linear relationship between the observed mean and hierarchical estimates. Correlation values are invariant under linear changes in variables; hence, there can be no disattenuation.
+
+The better approach is to shrink estimates toward a regression line. We do this by modeling individual speeds across the task as a bivariate normal with the correlation as an explicit parameter. This parameter is estimated from the data along with the individual's true speeds, and doing so shrinks the estimates toward a regression line as shown in Figure \ref{fig:exam2}C. The scatter is disattenuated, and the pattern is much closer to the true correlation value of .7.
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={\label{fig:exam2}Regularization across two tasks. A. Scatter plot of observed means across individuals. The correlation value, .44, is far below the true value. B. Univariate hierarchical approach provides for shrinkage to the grand mean (large point) but no disattenuation. C. Bivariate hierarchical approach provides for shrinkage to a regression line and yields appropriate disattenuation. D Estimates of correlation. The true value of .7 is indicated with the dashed vertical line. The upper point with a horizontal error bar is the observed correlation from observed means with a 95\% CI. This CI fails to cover the true value. The histogram is the posterior distribution of correlation from the bivariate model. It is well localized around the true value. The lower horizontal line at a density of .5 is the prior distribution on this correlation, and it is flat across all possible values. E-F. Plots of hierarchical estimates as a function of observed means show the degree of shrinkage from the model. The perturbations are not random but reflect the degree of shrinkage to a regression line.}]{p_files/figure-latex/exam2-1.pdf}}
+\caption{\label{fig:exam2}Regularization across two tasks. \textbf{A}. Scatter plot of observed means across individuals. The correlation value, .44, is far below the true value. \textbf{B}. Univariate hierarchical approach provides for shrinkage to the grand mean (large point) but no disattenuation. \textbf{C}. Bivariate hierarchical approach provides for shrinkage to a regression line and yields appropriate disattenuation. \textbf{D} Estimates of correlation. The true value of .7 is indicated with the dashed vertical line. The upper point with a horizontal error bar is the observed correlation from observed means with a 95\% CI. This CI fails to cover the true value. The histogram is the posterior distribution of correlation from the bivariate model. It is well localized around the true value. The lower horizontal line at a density of .5 is the prior distribution on this correlation, and it is flat across all possible values. \textbf{E-F}. Plots of hierarchical estimates as a function of observed means show the degree of shrinkage from the model. The perturbations are not random but reflect the degree of shrinkage to a regression line.}
+\end{figure}
+
+Figure \ref{fig:exam2}D-F show our preferred visualizations, and we will use these types of plots when analyzing data. Figure \ref{fig:exam2}D shows various estimates of the correlation, the target of interest. The true value at .7 is shown as a vertical, dashed line. The observed correlation from the observed means is shown as the upper, closed circles surrounded by error bars. These bars are the associated 95\% confidence interval, and they do not cover the true value. The histogram is the posterior distribution of the model-based correlation. It is well centered, and the extent of spread provides a useful measure of uncertainty. The prior distribution is shown as the flat, horizontal line. As can be seen, the data has led to a sizable localization of the estimate compared to the prior.
+
+Figure \ref{fig:exam2}E-F show the degree of regularization from the model. There are two features of note: First, the trend line has a shallower slope indicating moderation of extreme values. This feature is similar to the univariate shrinkage in Figure \ref{fig:exam1}B. Second, unlike the perfect linear relationship in Figure \ref{fig:exam1}B, there are prominent perturbations or wiggles. These wiggles are not noise nor are they random. They indicate that estimates are being shrunk at different rates, and this occurs based on how far the scatter point is from the best regression line. The size of these wiggles is diagnostic for how much regularization there is to the regression line; bigger wiggles associated with more regularization. Increases in regularization reflects the three previous factors of trial noise, spread of true values, and trial size. The more the regularization, however, the increase in disattenuation and uncertainty in the disattenuated estimates.
+
+\subsection{A Model for the Ileri-Tayar et al.~(2025) data set.}\label{a-model-for-the-ileri-tayar-et-al.-2025-data-set.}
+
+Here, we customize the multivariate hierarchical approach for the Ileri-Tayar et al.~data set. The focus is on understanding the relations between proactive and reactive control. The key property of the data set is that it contains 6 different types of items formed by crossing list-wise proportions and item-specific proportions. The first two item types contribute the proactive measure. They refer to the diagnostic items that are matched on ISPC (50\%), but come from conditions that differ in LWPC (mostly incongruent {[}MI{]}=33\% vs.~mostly congruent {[}MC{]} =67\%), so we refer to them here as proactive-MI and proactive-MC, respectively. The proactive measure is the difference between them. The next two item types contribute to the reactive measure. They are approximately matched on LWPC (63\%) but come from conditions that differ in ISPC (mostly incongruent {[}MI{]}=75\% or mostly congruent {[}MC{]} =25\%), so we refer to them as reactive-MI and reactive-MC, respectively. The reactive measure is the difference between them. The final two item types are ones that are included to balance out LWPC and ISPC across conditions, but do not enter into the key proactive and reactive measures. One of these item types, termed Auxiliary-1, consists of mostly incongruent items in a mostly incongruent list. The other, termed Auxiliary-2, consists of diagnostic items in a mostly incongruent list.\footnote{In Ileri-Tayar et al (2025) these six item types are labeled as proactive diagnostic, baseline diagnostic, reactive inducer, baseline inducer, proactive inducer, and reactive diagnostic items, respectively.} Crossed with these item-types is the congruency: these items may be congruent or incongruent, and congruent and incongruent items appear in all six conditions.
+
+The hierarchical model is comprised of two levels, a data level and a latent level. The data level captures how trial noise affects the true scores. Let \(Y_{ijk\ell}\) be the color naming response time for the \(i\)th individual to the, \(j\)th item type (\(j=1,\ldots,6\)), \(k\)th congruency condition (\(k=1,2\) for congruent and incongruent items, respectively), and \(\ell\)th replicate. The data-level model is:
+\begin{equation} \label{dataMod}
+Y_{ijk\ell} \sim \mbox{N}(\alpha_{ij}+x_k\theta_{ij},\tau^2_j).
+\end{equation}
+In this model, parameter \(\alpha_{ij}\) denotes the true average speed for the \(i\)th individual in the \(j\)th item type, \(x_k=-.5,.5\) is a contrast coding of congruency condition, parameter \(\theta_{ij}\) is the true congruency effect for the \(i\)th individual in the \(j\)th item type, and parameter \(\tau^2\) is the variance from trial noise.
+
+The key target is \(\theta_{ij}\), the congruency effect for the \(i\)th individual and \(j\)th item type. The latent level of the model provides specification on these parameters. It is useful to reparameterize these effects as proactive and reactive measures: Let \(\eta_{i1}\) and \(\eta_{i2}\) be the proactive and reactive measures, respectively, for the \(i\)th individual:
+\[ 
+\begin{aligned}
+\mbox{Proactive Measure} \quad &\eta_{i1} = \theta_{i1}-\theta_{i2}\\
+\mbox{Reactive Measure} \quad &\eta_{i2} = \theta_{i3}-\theta_{i4}
+\end{aligned}
+\]
+To complete the parameterization, we include mean value and auxiliary parameters as well:
+
+\[ 
+\begin{aligned}
+\eta_{i3} &= (\theta_{i1}+\theta_{i2})/2\\
+\eta_{i4} &= (\theta_{i3}+\theta_{i4})/2\\
+\eta_{i5} &= \theta_{i5}\\
+\eta_{i6} &= \theta_{i6}
+\end{aligned}
+\]
+The final step at the latent level to explicitly model possible correlations between proactive and reactive measures. We take a multivariate approach. Let \(\bfeta_i=(\eta_{i1},\ldots,\eta_{i6})'\) be a vector of scores for the \(i\)th person. Then, the most straightforward specification is:
+\[
+\bfeta_i \sim \mbox{N}_6(\bfmu,\bfSigma)
+\]
+Here \(\bfmu\) is a vector that describes the mean values and \(\bfSigma\) is the covariance matrix. The relation between covariance and correlation is as follows:
+\[
+\bfSigma = \begin{pmatrix}
+\sigma^2_{1}&\rho_{12}\sigma_1\sigma_2&\ldots&\rho_{16}\sigma_1\sigma_6\\
+\rho_{12}\sigma_1\sigma_2&\sigma^2_{2}&\ldots&\rho_{26}\sigma_2\sigma_6\\
+\vdots & \vdots& \ddots & \vdots\\
+\rho_{16}\sigma_1\sigma_6 & \rho_{26}\sigma_2\sigma_6 & \ldots &\sigma^2_{6}
+\end{pmatrix}.
+\]
+Although \(\bfSigma\) is a \(6\times 6\) covariance matrix, the main target of inquiry remains \(\rho_{12}\), the correlation between proactive and reactive control. The other elements in the matrix are of lesser theoretical concern. The analysis of this model, including prior specifications, is provided in the Appendix.
+
+There are two alternative approaches not implemented here. One is to place a confirmatory factor model directly on \(\bfeta\) where the proactive and reactive scores anchor proactive and reactive factors, and the other four scores in \(\bfeta\) were free to load on either or both factors. Then, the correlation between the factors could be measured. We chose to focus on \(\rho_{12}\) because it reflected the logic of the experimental manipulations without additional consideration of the other four scores. A second alternative is to place an exploratory orthogonal two-factor model on \(\bfeta\) as a regularization device and compute the marginal posterior on \(\rho_{12}\) (Mehrvarz \& Rouder, 2025). We did not use such an approach in this context for the same reason: we wished to study the specific posterior of \(\rho_{12}\) without regularization which would have necessarily invoked the influence of the other variables. Mehrvarz and Rouder (2025) is best for analysis of all correlations without theoretical primacy on any of them. In summary, our approach is leveraging the clean experimental design which provides for targeted contrasts. For cases without this clean design, that is where tasks do not have a factorial structure and contrasts are less meaningful, we would be more inclined to use these less-structured alternatives.
+
+\section{Results}\label{results}
+
+Data cleaning followed exactly the steps in Ileri-Tayar et al. (2025) using their published R code. This cleaning resulted in 327 individuals who performed between 271 to 399 correct-response trials (error trials were omitted in the Ileri-Tayar et al.~analysis). A cell in this design are the replicates for a certain individual responding to a certain item type in a certain congruency condition. The replicates per cell varied considerably. We placed a limit of at least 6 replicates per cell per individual, and this limit eliminated 12 poor-performing individuals (of the original 327) with many errors. The number of replicates varied from 6 to 72, with a median and a strong mode at 23 replicates. The lower third had fewer than 23 replicates the middle third had 23 replicates, and the upper third had greater than 23 replicates. This distribution reflects the design where up to three times as many congruent or incongruent replicates could appear as well as exclusion parameters where early vocal utterances and errors were excluded.
+
+Conventional analysis proceeds as follows. The observed mean for each participant in each condition is \(\bar{Y}_{ijk}=\sum_{\ell} Y_{ijk\ell} / L_{ijk}\), where \(L{ijk}\) is the number of replicates in the cell. The observed Stroop effect for each participant in each item type is the contrast between incongruent and congruent items observed means. It is denoted \(E_{ij}\) and given by\\
+\(E_{ij}= \bar{Y}_{ij2}-\bar{Y}_{ij1}\). Likewise, the observed average speed for the same, denoted \(A_{ij}\) is \(A_{ij}= (\bar{Y}_{ij1}+\bar{Y}_{ij2})/2\). The observed proactive control score is \(P_i=E_{i1}-E_{i2}\); the observed reactive control score is \(R_i=E_{i3}-E_{i4}\), and the observed correlation between them is the sample correlation between \(P_i\) and \(R_i\). Model-based analysis proceeds with the model developed in the previous section and elaborated on in the Appendix.
+
+\subsection{Proactive and Reactive Control}\label{proactive-and-reactive-control}
+
+The main target of inquiry is this correlation between proactive and reactive control measures. The posterior and prior distributions of \(\rho_{12}\), the model correlation, are shown in Figure \ref{fig:results1}A. Included is the observed correlation, which is the upper point with horizontal error bars. The model point estimate for correlation is 0.36, which is over 6X larger than the observed correlation value of .06. The uncertainty associated with the observed correlation is assuredly a vast underestimate and breeds false confidence in a very small value.
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={\label{fig:results1}Relationship between the proactive and reactive effects. A. Prior and posterior distributions for \textbackslash rho\_\{12\}, the model-based correlation parameter. Also shown as the upper point with horizontal error bars is the observed correlation. B. Model-based estimates of individual proactive control as a function of observed estimates of proactive control. C. Model-based estimates of individual reactive control as a function of observed estimates of reactive control. D-F. The relationship between reactive control and the size of the Stroop effect in the proactive control conditions.}]{p_files/figure-latex/results1-1.pdf}}
+\caption{\label{fig:results1}Relationship between the proactive and reactive effects. \textbf{A.} Prior and posterior distributions for \(\rho_{12}\), the model-based correlation parameter. Also shown as the upper point with horizontal error bars is the observed correlation. \textbf{B}. Model-based estimates of individual proactive control as a function of observed estimates of proactive control. \textbf{C}. Model-based estimates of individual reactive control as a function of observed estimates of reactive control. \textbf{D-F}. The relationship between reactive control and the size of the Stroop effect in the proactive control conditions.}
+\end{figure}
+
+Our main question is whether proactive and reactive can be distinguished as having separable individual differences. The appropriate null here is that the correlation is unity, or that all the accounted variability may be attributable to a single dimension. Indeed, we have evidence against this null. Here, the 95\% credible intervals of the posterior distribution range between -0.10 to 0.73. Moreover, the posterior is localized well away from unity. Even though localization is poor, there is strong evidence against the null of a single control dimension.\footnote{Under the prior, we would expect 2.5\% of the samples to be between .95 and 1.0. There were 36000 samples, and the expected frequency is 900. None of the posterior samples were in the {[}.95,1{]} interval. Had the next posterior sample been in the interval, the Bayes factor would be 901-to-1 against this null. Hence the evidence against the null is at least as great as 901-to-1.} People who are good at one control process are not necessarily good at the other.
+
+Why is localization of the correlation so poor? Figure \ref{fig:results1}B provides insight. Here, the model estimates of proactive control, \(\eta_1\), is plotted as a function of the observed proactive control score. There is much shrinkage indicating that most of the observed variability in individual proactive control scores may be noise rather than signal. Where exactly is the difficulty? Previously, we noted that the degree of shrinkage indicates that the true variation is not so large compared to the effective trial noise, where the effective trial noise reflects the underlying trial-to-trial variation and the number of trials. We think the problem is reduced range of true variation, that is, the signal itself is small and individual variation is difficult to localize in the face of any trial noise. The proactive-control manipulation was small. Critically, it was sufficiently large to be seen at the group level and to reveal aging effects (Ileri-Tayar et al., 2025). Yet, it was not sufficiently large to be sensitive to individual differences. The case is much better for reactive control, which is shown in Figure \ref{fig:results1}C. The degree of shrinkage is less indicating that the signal-to-noise ratio is not as problematic. In sum, while the reactive control manipulation was quite successful for localizing individual differences, the proactive control was much less so. It is the difficulty with the proactive control manipulation that is driving the higher levels of uncertainty in assessing the correlation.
+
+Given the effectiveness of the reactive control manipulation, we asked \emph{post-hoc} whether it was separable from the overall Stroop effect. Our reasoning is that although the proactive manipulation was weak, proactive control may still be needed for Stroop tasks, though perhaps this was not captured well with the current set of list-wide congruency proportions. If so, then reactive control may be separable from overall Stroop effects. If not, if there is no proactive control and only reactive control, then the reactive control should correlated very highly with overall Stroop effects.
+
+To test these competing propositions, we analyzed the correlation between overall Stroop---defined as the mean in the proactive control conditions, or \(\eta_3\), and the reactive control score, or \(\eta_2\). The results are shown in Figure \ref{fig:results1}D-F. As can be seen, both reactive control and the overall Stroop effect are localized well, and there is no indication of correlation between them. They seem unrelated---people who have high reactive control are no less susceptible to Stroop than people who have low reactive control. It is an intriguing finding.
+
+Why are some correlations well localized while others are not. There are three factors that affect regularization and uncertainty: the degree of trial noise, the number of replicates, and the variability of true scores. In the Ileri-Tayar data set, the degree of trial noise, as measured by the variance across replicates, is quite low. The standard deviation is 99 ms, which is about 60\% of the more typical 175 ms in Stroop tasks (Haaf et al., 2024). This low trial variability is offset with relatively small numbers of replicate trials per cell. The factor that mattered the most here is the range of true individual scores. The Stroop effect in general was large, well over 100 ms. When effects are large, there is much room for true scores to remain positive and spread. Hence, large effects tend to covary with a large range of individual scores. The one score that did not vary appreciably is the proactive contrast. The manipulation was of small magnitude presumably due to the need to use diagnostic items as a careful control for ISPC effects. The ramification is that the correlations with proactive contrast are localized poorly.
+
+\subsection{Other Contrasts}\label{other-contrasts}
+
+We highlight two additional analyses that show the usefulness of the hierarchical modeling approach. The first analysis is when there is little trial noise relative to individual variation. When there is little trial noise, it should be that the model and observed correlations are highly similar both in point estimate and uncertainty. The uncertainty for both in this case reflects that of sampling individuals. The overall speed of each individual in a condition provides an appropriate test bed as individuals vary over hundreds of milliseconds while the effect of trial noise on the overall mean speed is often less than 20 milliseconds.
+
+Figure \ref{fig:other}A-C show how the model tracks observed quantities for overall speed. Because the trial noise is so low relative to individual variation, there is almost no attenuation or shrinkage. Indeed the closeness of model and observed quantities confirm the model does as expected in low trial-noise cases.
+
+We highlight one other case: a moderate correlation with moderate trial noise. Here, the trial noise is not as extreme as with proactive control nor as trivial as with overall speed. The case is that of the Stroop effect for the two auxiliary items. Figure \ref{fig:other}D-F show the plots, and as can be seen, there is a moderate observed correlation value of .46. Yet, this value is attenuated, and the disattenuated model value is around .84, a sizable increase.
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={\label{fig:other}A-C. Relationship between overall speed in the two auxiliary conditions. D-F. Relationship between the Stroop effect in the two auxiliary conditions.}]{p_files/figure-latex/other-1.pdf}}
+\caption{\label{fig:other}\textbf{A-C}. Relationship between overall speed in the two auxiliary conditions. \textbf{D-F}. Relationship between the Stroop effect in the two auxiliary conditions.}
+\end{figure}
+
+\section{Robustness to Misspecification}\label{robustness-to-misspecification}
+
+The hierarchical model is a rather common linear model that is used in multilevel linear modeling (Raudenbush \& Bryk, 2002) and multilevel SEM (Muthén, 1994). It is a close cousin of common linear-model approaches such as \(t\)-tests, ANOVA, and regression. Two advantages of linear models are robustness-to-misspecification and ease-of-interpretation. Robustness to misspecification is rarely an issue in linear models because it is well known that estimates and hypothesis tests are exceedingly robust to skewness in distribution and inhomogeneity of variance (e.g., Box, 1954; Glass, Peckham, \& Sanders, 1972; White, 1980). Moreover, this robustness has been extended to hierarchical models as well (e.g., Lüdtke et al., 2008; Maas \& Hox, 2004; Schielzeth et al., 2020) although the focus has been on the robustness of fixed effects rather than the correlations among random effects. There are three elements of possible misspecification related to the data model that we explore here:
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={\label{fig:misspec}Assessment of model specification. A. Observed correlations when RT serves as the dependent variable. Note that the Stroop effects are moderately correlated across conditions and averages are highly correlated across conditions. The lack of correlation between effects and the average indicates that the additive specification is broadly correct. B. Observed correlations when the logarithm of RT serves as the dependent variable. The negative cross correlations between effects and averages is evidence against this multiplicative specification. C. Distribution of scaled observations. These observations were scaled within cells. This approach is equivalent to quantile averaging and works well for visualization. The shape is not overly skewed. D. The histogram is the observed distribution of standard deviations within cells. The line is the expected distribution under homogeneity, and the fact that the observed values are more dispersed serves as evidence for inhomogeneity of variance in the data. E. Sample and model correlation estimates under homogeneity with 50\% CIs. F. Sample and model correlation estimates under inhomogeneity with 50\% CIs.}]{p_files/figure-latex/misspec-1.pdf}}
+\caption{\label{fig:misspec}Assessment of model specification. \textbf{A}. Observed correlations when RT serves as the dependent variable. Note that the Stroop effects are moderately correlated across conditions and averages are highly correlated across conditions. The lack of correlation between effects and the average indicates that the additive specification is broadly correct. \textbf{B}. Observed correlations when the logarithm of RT serves as the dependent variable. The negative cross correlations between effects and averages is evidence against this multiplicative specification. \textbf{C}. Distribution of scaled observations. These observations were scaled within cells. This approach is equivalent to quantile averaging and works well for visualization. The shape is not overly skewed. \textbf{D}. The histogram is the observed distribution of standard deviations within cells. The line is the expected distribution under homogeneity, and the fact that the observed values are more dispersed serves as evidence for inhomogeneity of variance in the data. \textbf{E}. Sample and model correlation estimates under homogeneity with 50\% CIs. \textbf{F}. Sample and model correlation estimates under inhomogeneity with 50\% CIs.}
+\end{figure}
+
+\textbf{Additive structure on RT.} The specification in Eq. (\ref{dataMod}) implies that the effect of congruency adds to overall mean. The RT distribution itself shifts and all parts of the distribution are equally affected. An alternative is to place the additive structure on the logarithm of RT, which implies a multiplicative or scale structure where there is greater effect for slower responses. Figure \ref{fig:misspec}A-B shows the implications of both additive and multiplicative structural specifications on the correlation among individual differences. For each condition, we computed the individual's Stroop effect and overall speed. This yielded 12 scores per person: 6 Stroop effects and 6 overall speeds. These 12 were correlated, and the results are shown in Figure \ref{fig:misspec}A. The pattern is clear: moderate correlations between Stroop effects; strong correlations between overall speed; and most importantly, little cross correlations among Stroop effects and overall speed. This last result implies separability between overall speed and the Stroop effects, which is exactly what is modeled by the additive model.
+
+Figure \ref{fig:misspec}B shows the same for the multiplicative model which is implemented by considering the logarithm of RT as the main dependent measure. Here, there are negative correlations between the Stroop effects and overall speeds. This negative correlation is telling. In the logarithm implementation, the Stroop effect is a multiplier of speed, say Stroop incongruent items have a 10\% increase over Stroop congruent items. The plot shows this formulation is difficult because as RT increases, this multiplier decreases. The combination of Figures \ref{fig:misspec}A-B show strong support for the additive model over the multiplicative one. At the distributional level, the Stroop effect seemingly shifts the distribution.
+
+\textbf{Non-normality of RTs.} To explore the distribution of replicate response times, we used a procedure that, like quantile averaging, preserves the shape of response times. The procedure uses the \emph{cell} as a unit. A cell in this design is a collection of replicate trials, that is, those from the same participant, item type, and congruency condition. For each cell, the z-score of the replicates were computed, and then these z-scores rather than the raw data were binned and then rescaled to average mean and average standard deviation values. This procedure relies on exactly the same assumptions as quantile averaging (Jiang, Rouder, \& Speckman, 2004; Thomas \& Ross, 1980) and allows for visualization of the group distribution through a histogram. Figure \ref{fig:misspec}C shows this visualization. The degree of skewness is quite modest; the data are surprisingly normal-like. Hence, we are not worried about misspecification on this account.
+
+\textbf{Inhomogeneity of Variance.} The model specifies a homogeneity of variance within an item type. It is more straightforward to check for full homogeneity across individuals, items types and conditions. Figure \ref{fig:misspec}D shows a histogram of the observed standard deviations within a cell and a density line for the expected distribution of standard deviations under the homogeneity. As can be seen, there is a difference; the observed standard deviations are wider by a factor of 1.88 providing convincing evidence for moderate inhomogeneity. In the current setup, this level of inhomogeneity is expected---people assuredly differ in their spread of RT. As mentioned, this type of inhomogeneity is rarely a stumbling block in any linear-model or structural-equation-model analysis.
+
+To gain a better sense of the robustness of correlation to this inhomogeneity violation, we ran a small simulation study with realistic parameters. We generated the case where there are two Stroop tasks each with two congruency conditions; the goal is to estimate a single correlation between the two tasks. In the simulations, 200 hypothetical individuals generated data with 50 replicates per cell, and there were 100 runs per simulation. Figure \ref{fig:misspec}E shows the simulation with homogeneous variance across cells. There are two estimates of correlation: the sample correlation and the model-based correlation. The sample correlations are too low---they are dramatically attenuated with respect to the true value of .5. The model correlations are about right. To check the calibration of the model correlations, the 50\% rather than 95\% CIs are plotted because it is easier to see miscalibration at this level with only 100 runs. Accordingly 50\% of the intervals should cover the true value. Coverage for the model is .43, which is within error with 100 runs.
+
+Figure \ref{fig:misspec}E shows that model-based correlation estimates cover true values while conventional estimates do not \emph{when the variance is homogeneous}. For the current data, the variance is not homogeneous, and so the question is whether this desirable behavior holds even in the face of inhomogeneity. We repeated the simulation with inhomogeneity with the degree of inhomogeneity matched to the data as follows. The 1.88-to-1 standard-deviation ratio in Figure \ref{fig:misspec}D implies that the true standard deviation per cell is not fixed but varied around its mean. We modeled this variation as a subject-specific normal. The trial-noise has a mean of about 100 ms and we used that value. To achieve a standard-deviation ratio of 1.88-to-1, we found through brute-force search that the standard deviation around this 100 ms needs to be about 22 ms. We repeated the simulation with this level of inhomogeneity and examined the coverage of the model-based estimate of correlation around the true value of .5. The results are shown in Figure \ref{fig:misspec}F. All the same desirable behavior remains---the model-based estimator is accurate and has good coverage even when there is a moderate level of misspecification from inhomogeneity of variance. Hence, the posteriors reported previously are robust to the degree of model misspecification found in the data.
+
+\section{Reanalysis of Gonthier, Braver, and Bugg (2016)}\label{reanalysis-of-gonthier-braver-and-bugg-2016}
+
+The initial claim for the separability of proactive and reactive control comes from Gonthier et al. (2016). We have access to their trial-by-trial data and reanalyze it here. There are key differences: 1. Gonthier et al.'s sample size is 83 individuals, whereas Ileri-Tayar et al.'s sample size is about 4 times as large at 315 individuals. Hence, more uncertainty would not be surprising. 2. Gonthier et al.~used an animal-type Stroop task in which images and words were presented, rather than the standard color Stroop task. Participants' task was to name the image while ignoring the word. Hence, Gonthier et al.~provide a test of robustness to an alternative Stroop setup. 3. Gonthier et al.~used a modified factorial design with seven cells. Yet, otherwise, the intent and experimental logic are similar to Ileri-Tayar et al., and the results are directly comparable.
+
+Summary results from Gonthier et al.~are as follows. Gonthier et al.~observed a 90 ms overall Stroop effect, which is quite similar to the 95 ms overall Stroop effect in Ileri-Tayar et al. (2025). More importantly, Gonthier et al.~achieved more balance in their proactive and reactive contrasts. Each averaged about 26 ms, which is quite different from the comparable contrasts in Ileri-Tayar et al. (2025). In Ileri-Tayar et al., the reactive contrast was 83 ms while the proactive contrast was 6 ms.
+
+Model-based results are shown in Figure \ref{fig:gonthier}. As can be seen, there is much regularization of proactive and reactive effects. The consequence is that there is much uncertainty in localizing the critical correlation between proactive and reactive contrasts. This degree of uncertainty is not surprising, given that the experiment was designed to measure aggregate effects rather than individual differences. Even so, we are fairly sure that full correlation is excluded. For these data, the 95\% credible interval on this correlation ranges from -.85 to .66, and there is only .3\% of the mass greater than .9 in value. We note the model's ability to diagnose uncertainty. It is far better to have a tool that diagnoses uncertainty when warranted than one that overstates certainty when unwarranted.
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={\label{fig:gonthier}Reanalysis of Gonthier et al.~(2016) shows similar results to that of Ileri-Tayar et al.~(2025). The smaller sample size used in Gonthier et al.~results in substantial hierarchical shrinkage and corresponding uncertainty in the correlation posterior.}]{p_files/figure-latex/gonthier-1.pdf}}
+\caption{\label{fig:gonthier}Reanalysis of Gonthier et al.~(2016) shows similar results to that of Ileri-Tayar et al.~(2025). The smaller sample size used in Gonthier et al.~results in substantial hierarchical shrinkage and corresponding uncertainty in the correlation posterior.}
+\end{figure}
+
+\section{Discussion}\label{discussion}
+
+We assess the claim from the DMC framework that measures of proactive and reactive control are separable, and thus should exhibit at most weak correlations across individuals. Although the initial evidence for this claim was made in Gonthier et al (2016), our analysis reveals that conventional analyses are misleading and prone to overstatement. Through our reanalyses of Ileri-Tayar et al. (2025) and Gonthier et al. (2016), we illustrate how hierarchical models provide the appropriate toolkit to obviate the flaws in conventional analysis. Specifically, HM methods allow researchers to determine when individual differences and associated correlations may or may not be well localized. The implications of this work for individual-differences research in cognitive psychology are discussed next:
+
+From a substantive perspective, there are two results that support the separability of proactive and reactive control as stipulated in the DMC framework. First, although the proactive control measure is wildly affected by trial noise, the correlation between proactive and reactive control is most definitely bounded to be less than .75, indicating that there is some separability between the constructs. Second, reactive control measures do not correlate with Stroop effects indicating that they are a separable construct from generic measures of cognitive control. These two results provide the firm individual-difference support for the DMC framework.
+
+One critical methodological implication of this work is that the usual sample correlation coefficients and 95\% confidence intervals computed from individual differences data may be surprisingly misleading. These infelicities occur when the trial-by-trial variation in the data swamps the variation due to individual differences. The Ileri-Tayar et al.~case study illustrates three qualitatively different data regimes. When individual variation is large relative to trial noise --- as with average RT --- sample methods and HM agree, and correlations are readily localized. When trial noise is substantial but not dominant --- as with basic Stroop interference effects --- HM provides appropriate disattenuation of correlation and adjustment of uncertainty. For the basic Stroop interference effects, the sample correlation of .5 is too low and the CIs are so narrow they assuredly exclude the true value. The HM disattenuated correlation is .84 and it is localized to be between .71 and .93. Finally, when trial noise overwhelms individual variation --- as with the proactive contrast --- HM reveals a wide posterior that sample methods would mask with false precision. Researchers without HM methods are blind to which regime they are in and how to interpret their results.
+
+We cannot stress enough that consideration of trial noise is necessary for valid analysis. Researchers often ascribe to the illusion that they can offset the problem of noisy data by increasing the number of individuals. They cannot. Perhaps counter to intuition, the effects of trial noise actually get worse as the number of individuals increases, because researchers become more confident in an attenuated value. Simply put, trial noise is an important feature of the data that must be accounted for in analysis.
+
+A key benefit of hierarchical models is that they provide a bona-fide measure of uncertainty that reflects the numbers of trials and individuals. Researchers may wish to plan before collecting data so that they have sufficient sample sizes to place limits on uncertainty. In doing so, we recommend researchers avoid calculations that do not appropriately account for the measurement error due to trial noise. Many power calculations, such as those reported in Bonett and Wright (2000) and Schönbrodt and Perugini (2013), only take into account the uncertainty associated with data acquired from finite samples of individuals; but the contribution of trial noise to measurement is not accounted for. The result is that the estimated power is far too liberal as the confidence intervals are far too small. Alternative methods that take into account trial noise include Baker et al. (2021), Rouder and Mehrvarz (2024), and Rouder et al. (2026).
+
+That said, this planning is purely optional. When uncertainty may be assessed as it is in Bayesian implementations of hierarchical models, then there is no minimum number of individuals or trials necessary for interpretation. When the number of individuals or trials is too low relative to the degree of trial noise, the uncertainty will be great, and this fact alone will prevent overgeneralization. Also related to planning and interpretation is the critique that difference scores tend to be unreliable (Draheim, Mashburn, Martin, \& Engle, 2019). It is critical to emphasize context however in applying this critique. The reason difference scores tend to be less reliable is that they tend to have smaller range of true scores relative to trial noise. For example, people may vary by 100s of ms in speed but only by 10s of ms in a contrast such as a Stroop effect. This reduction in true score variation is a reduction in signal; the effects of trial noise with reduced signal affect localization. Of course, there are plenty of examples of difference scores that have sufficient signal relative to noise, and the reasonable localization of correlation in Figures \ref{fig:results1}D and \ref{fig:other}D serve as examples of successes with difference scores.
+
+In conclusion, this case study provides an important illustration of some of the misleading inferences that can arise from traditional methods of computing individual differences correlations. We show how an alternative approach, hierarchical modeling, provides a useful toolkit and blueprint for how to more validly estimate correlational values and properly diagnose the degree of uncertainty in these estimates. The HM toolkit is not exotic --- it is simply needed. We encourage its adoption as a default in individual-differences research.
+
+\section{Declarations}\label{declarations}
+
+\textbf{Ethical Approval} N/A.
+
+\textbf{Funding} All authors were supported by ONR N00014-23-1-2792.
+
+\textbf{Data Availability}: Data are available at \url{https://github.com/PerceptionCognitionLab/data0/tree/master/Ileri-Tayar-JEPG-2025}.
+
+\textbf{Code Availability}: Rmarkdown code for fitting the models, drawing the figures and typesetting the paper is available at \url{https://github.com/specl/ind-provreac}.
+
+\textbf{Author Contributions:} JR and TB jointly conceived the project and wrote the manuscript. JR developed the models and performed many of the analyses. SY independently coded the analyses and performed robustness checks with different priors.
+
+\newpage
+
+\section{Appendix: Computational Methods}\label{appendix-computational-methods}
+
+Hierarchical models are conveniently analyzed in the Bayesian framework (Lee, 2011; Rouder \& Lu, 2005) which entails prior specification. The most consequential prior herein is that of \(\bfSigma\). We chose the scaled inverse Wishart prior of Huang and Wand (2013):
+\[
+\bfSigma \sim \mbox{Scaled Inverse Wishart}(2,\bfs).
+\]
+Here the shape parameter value of 2 results in a flat marginal prior on all correlation elements \(\rho_{jj'}\), while the scale parameter \(\bfs\), refers to the prior on \(\bfsigma\), population standard deviation, which is a scaled half-\(t\) (2 df) with as scale of \(s_1\) for \(\sigma_1\), \(s_2\) for \(\sigma_2\) and so on. The disadvantage to the scaled inverse Wishart is that the posterior distribution of correlation do depend modestly on the scale choice \(\bfs\) (Yang \& Rouder, 2025). To demonstrate this dependence does not affect the results, we explore alternative prior specifications below.
+
+We placed a multivariate structured prior on \(\alpha_{ij}\), the averaged speed. Let \(\bfalpha_{i}=(\alpha_{i1},\ldots,\alpha_{i6})'\) be a vector of scores for the \(i\)th person. Then, the most straightforward specification is:
+\[
+\bfalpha_i \sim \mbox{N}_6(\bfmu_\alpha,\bfSigma_\alpha), \quad \bfSigma_\alpha \sim \mbox{Scaled Inverse Wishart}(2,\bfs_\alpha).
+\]
+
+\textbf{Priors}. Priors are as follows. The prior on trial noise was \(\tau^2 \sim \mbox{Inverse Gamma}\left(\frac{1}{2},\frac{175^2}{2}\right)\), which is a broad fat-tailed distribution centered around 175 ms. This 175 ms value is not critical at all, and it is the average value of trial noise from the large meta-analytic survey (Haaf et al., 2024). For average speeds, the prior means are \(\mu_{\alpha_j} \sim \mbox{N}(700,1000^2)\) for all six task conditions. These priors on average speed are broad in the one-second range and impose minimal constraint. The marginal standard deviation across individuals was a positive half \(t\)-distribution with 2 degrees of freedom with scales given by \(s_{\alpha_j} = 200\) ms for all tasks. This setting is broad and captures that people will vary by potentially several hundreds of milliseconds in average speed. For Stroop effects, the prior means are \(\mu_j \sim \mbox{N}(100,200^2), \;j=3,4,5,6\) which are broad between say -100 to 300 ms and cover effectively the range of Stroop effects. The marginal scale on variability between people is \(s_{\alpha_j} = 60 \;j=3,4,5,6\) indicating that individual's Stroop effects may vary by as much as a few hundred ms or so. For the contrasts, the prior means are \(\mu_j \sim \mbox{N}(50,100^2), \;j=1,2\) which is half as big as the Stroop effect. Likewise \(s_j = 30 \;j=1,2\); individual's contrasts vary by at most 100 ms or so.
+
+\textbf{Prior Sensitivity}. The prior settings that affects the posterior the most is \(s_1\), the scale on proactive control. The reason is that there is barely any variability in the data, and the prior for these data play an outsized role. We took two actions to understand the sensitivity. First, we placed a LKJ prior (Lewandowski, Kurowicka, \& Joe, 2009) on covariance \(\bfSigma\) rather than a scaled inverse Wishart. The LKJ has less dependence between scale settings and correlation results than does the scaled inverse Wishart, but it comes at the cost that a marginally flat prior on correlations is not possible (see Yang \& Rouder, 2025). Second, we reran the analysis with \(s_1\) halved and doubled as these represent about as small and as large of values that we think are reasonable. The LKJ prior showed similar results. Halving and doubling \(s_1\) only marginally affected the posteriors.
+
+\textbf{Implementation} The model was implemented in the \texttt{JAGS} language and executed in \texttt{R} through the \texttt{R2jags} package. Four chains of 10000 iterations each were run; for each chain the first 1000 iterations were discarded as burn-in. Convergence was assessed by the R-hat statistics (Vehtari, Gelman, Simpson, Carpenter, \& Bürkner, 2021). This statistic was less than 1.05 for all parameters, and less than 1.01 for 95\% of the 5959 parameters. The same statistic was applied to the LKJ priors which were estimated in PyMC with hybrid sampling. Here, due to the benefits of hybrid sampling, all parameters exhibited an R-hat statistic less than 1.01.
+
+\newpage
+
+\section*{References}\label{references}
+\addcontentsline{toc}{section}{References}
+
+\protect\phantomsection\label{refs}
+\begin{CSLReferences}{1}{0}
+\bibitem[\citeproctext]{ref-Baker.etal.2021}
+Baker, D. H., Vilidaite, G., Lygo, F. A., Smith, A. K., Flack, T. R., Gouws, A. D., \& Andrews, T. J. (2021). Power contours: {Optimising} sample size and precision in experimental psychology and human neuroscience. \emph{Psychological Methods}, \emph{26}(3), 295. Retrieved from \url{https://psycnet.apa.org/fulltext/2020-52357-001.html}
+
+\bibitem[\citeproctext]{ref-Bonett.Wright.2000}
+Bonett, D. G., \& Wright, T. A. (2000). Sample size requirements for estimating {Pearson}, {Kendall} and {Spearman} correlations. \emph{Psychometrika}, \emph{65}(1), 23--28. Retrieved from \url{https://idp.springer.com/authorize/casa?redirect_uri=https://link.springer.com/article/10.1007/BF02294183&casa_token=Z4Y1ISBcwGkAAAAA:oGoV8ipvBGteYNcLAbCiysHlUpjc2l2s36ol1A3mvcCESK-GFxKiIvrlCO72fsMUCcIaY8dS6KcTfeEQcQ}
+
+\bibitem[\citeproctext]{ref-Box.1954}
+Box, G. E. (1954). Some theorems on quadratic forms applied in the study of analysis of variance problems, {I}. {Effect} of inequality of variance in the one-way classification. \emph{The Annals of Mathematical Statistics}, 290--302. Retrieved from \url{https://www.jstor.org/stable/2236731?casa_token=GqmkeFvbFSYAAAAA:EC1ayCITMV3Ncoj533a65xb_Ir8DrJaTtZUocuxUAnSEzqK3XiikBKFWNqQ3BSm5PJQ45D4gEZnoVBtFPmvpkFUuylsBtyMYT5xAkJ6UNIJZnmVIgpcr}
+
+\bibitem[\citeproctext]{ref-Braver.2012}
+Braver, T. S. (2012). The variable nature of cognitive control: A dual mechanisms framework. \emph{Trends in Cognitive Sciences}, \emph{16}(2), 106--113.
+
+\bibitem[\citeproctext]{ref-Casella.Berger.2002}
+Casella, G., \& Berger, R. L. (2002). \emph{Statistical {Inference}}. Pacific Grove, CA: Duxbury.
+
+\bibitem[\citeproctext]{ref-Draheim.etal.2019}
+Draheim, C., Mashburn, C. A., Martin, J. D., \& Engle, R. W. (2019). Reaction time in differential and developmental research: {A} review and commentary on the problems and alternatives. \emph{Psychological Bulletin}, \emph{145}(5), 508. doi:\href{https://doi.org/10.1037/bul0000192}{10.1037/bul0000192}
+
+\bibitem[\citeproctext]{ref-Efron.Morris.1977}
+Efron, B., \& Morris, C. (1977). Stein's paradox in statistics. \emph{Scientific American}, \emph{236}, 119--127.
+
+\bibitem[\citeproctext]{ref-Enkavi.etal.2019}
+Enkavi, A. Z., Eisenberg, I. W., Bissett, P. G., Mazza, G. L., MacKinnon, D. P., Marsch, L. A., \& Poldrack, R. A. (2019). Large-scale analysis of test--retest reliabilities of self-regulation measures. \emph{Proceedings of the National Academy of Sciences}, \emph{116}(12), 5472--5477.
+
+\bibitem[\citeproctext]{ref-Glass.etal.1972}
+Glass, G. V., Peckham, P. D., \& Sanders, J. R. (1972). Consequences of {Failure} to {Meet Assumptions Underlying} the {Fixed Effects Analyses} of {Variance} and {Covariance}. \emph{Review of Educational Research}, \emph{42}(3), 237--288. doi:\href{https://doi.org/10.3102/00346543042003237}{10.3102/00346543042003237}
+
+\bibitem[\citeproctext]{ref-Gonthier.etal.2016}
+Gonthier, C., Braver, T. S., \& Bugg, J. M. (2016). Dissociating proactive and reactive control in the {Stroop} task. \emph{Memory \& Cognition}, \emph{44}(5), 778--788. doi:\href{https://doi.org/10.3758/s13421-016-0591-1}{10.3758/s13421-016-0591-1}
+
+\bibitem[\citeproctext]{ref-Haaf.etal.2024}
+Haaf, J. M., Hoffstadt, M., \& Lesche, S. (2024). Attentional {Control Data Collection}: {A Resource} for {Efficient Data Reuse}. doi:\href{https://doi.org/10.31234/osf.io/4evy6}{10.31234/osf.io/4evy6}
+
+\bibitem[\citeproctext]{ref-Haines.etal.2025}
+Haines, N., Kvam, P. D., Irving, L., Smith, C. T., Beauchaine, T. P., Pitt, M. A., \ldots{} Turner, B. M. (2025). A tutorial on using generative models to advance psychological science: {Lessons} from the reliability paradox. \emph{Psychological Methods}. doi:\href{https://doi.org/10.1037/met0000674}{10.1037/met0000674}
+
+\bibitem[\citeproctext]{ref-Hedge.etal.2018}
+Hedge, C., Powell, G., \& Sumner, P. (2018). The reliability paradox: {Why} robust cognitive tasks do not produce reliable individual differences. \emph{Behavioral Research Methods}.
+
+\bibitem[\citeproctext]{ref-Huang.Wand.2013}
+Huang, A., \& Wand, M. P. (2013). Simple {Marginally Noninformative Prior Distributions} for {Covariance Matrices}. \emph{Bayesian Analysis}, \emph{8}(2), 439--452. doi:\href{https://doi.org/10.1214/13-BA815}{10.1214/13-BA815}
+
+\bibitem[\citeproctext]{ref-Ileri-Tayar.etal.2025}
+Ileri-Tayar, M., Bugg, J. M., Dudey, T., \& Braver, T. S. (2025). Proactive control declines while reactive control is preserved across the adult lifespan. \emph{Journal of Experimental Psychology: General}. Retrieved from \url{https://psycnet.apa.org/record/2026-54984-001}
+
+\bibitem[\citeproctext]{ref-Jiang.etal.2004}
+Jiang, Y., Rouder, J. N., \& Speckman, P. L. (2004). A {Note On The Sampling Properties} of the {Vincentizing} ({Quantile Averaging}) {Procedure}. \emph{Journal of Mathematical Psychology}, \emph{48}, 186--195.
+
+\bibitem[\citeproctext]{ref-Lee.2011}
+Lee, M. D. (2011). How cognitive modeling can benefit from hierarchical {Bayesian} models. \emph{Journal of Mathematical Psychology}, \emph{55}, 1--7.
+
+\bibitem[\citeproctext]{ref-Lewandowski.etal.2009}
+Lewandowski, D., Kurowicka, D., \& Joe, H. (2009). Generating random correlation matrices based on vines and extended onion method. \emph{Journal of Multivariate Analysis}, \emph{100}(9), 1989--2001.
+
+\bibitem[\citeproctext]{ref-Logan.Zbrodoff.1979}
+Logan, G. D., \& Zbrodoff, N. J. (1979). When it helps to be misled: {Facilitative} effects of increasing the frequency of conflicting stimuli in a {Stroop-like} task. \emph{Memory \& Cognition}, \emph{7}(3), 166--174.
+
+\bibitem[\citeproctext]{ref-Ludtke.etal.2008}
+Lüdtke, O., Marsh, H. W., Robitzsch, A., Trautwein, U., Asparouhov, T., \& Muthén, B. (2008). The multilevel latent covariate model: A new, more reliable approach to group-level effects in contextual studies. \emph{Psychological Methods}, \emph{13}(3), 203. Retrieved from \url{https://psycnet.apa.org/record/2008-12294-003}
+
+\bibitem[\citeproctext]{ref-Maas.Hox.2004}
+Maas, C. J. M., \& Hox, J. J. (2004). Robustness issues in multilevel regression analysis. \emph{Statistica Neerlandica}, \emph{58}(2), 127--137. doi:\href{https://doi.org/10.1046/j.0039-0402.2003.00252.x}{10.1046/j.0039-0402.2003.00252.x}
+
+\bibitem[\citeproctext]{ref-Matzke.etal.2017}
+Matzke, D., Ly, A., Selker, R., Weeda, W. D., Scheibehenne, B., Lee, M. D., \& Wagenmakers, E.-J. (2017). Bayesian inference for correlations in the presence of measurement error and estimation uncertainty. \emph{Collabra: Psychology}, \emph{3}(1).
+
+\bibitem[\citeproctext]{ref-Mehrvarz.Rouder.2025}
+Mehrvarz, M., \& Rouder, J. N. (2025). Estimating correlations in low-reliability settings with constrained hierarchical models. \emph{Behavior Research Methods}, \emph{57}(2), 59. doi:\href{https://doi.org/10.3758/s13428-024-02568-0}{10.3758/s13428-024-02568-0}
+
+\bibitem[\citeproctext]{ref-Muthen.1994}
+Muthén, B. O. (1994). Multilevel {Covariance Structure Analysis}. \emph{Sociological Methods \& Research}, \emph{22}(3), 376--398. doi:\href{https://doi.org/10.1177/0049124194022003006}{10.1177/0049124194022003006}
+
+\bibitem[\citeproctext]{ref-Pearson.1896}
+Pearson, K. (1896). Mathematical {Contributions} to the {Theory} of {Evolution}. {III}. {Regression}, {Heredity}, and {Panmixia}. \emph{Philosophical Transactions of the Royal Society of London. Series A, Containing Papers of a Mathematical or Physical Character}, \emph{187}, 253--318. Retrieved from \url{https://www.jstor.org/stable/90707}
+
+\bibitem[\citeproctext]{ref-Raudenbush.Bryk.2002}
+Raudenbush, S. W., \& Bryk, A. S. (2002). \emph{Hierarchical linear models: {Applications} and data analysis methods. {Second Edition}}. Thousand Oaks, CA: Sage.
+
+\bibitem[\citeproctext]{ref-Rey-Mermet.etal.2018}
+Rey-Mermet, A., Gade, M., \& Oberauer, K. (2018). Should {We Stop Thinking About Inhibition}? {Searching} for {Individual} and {Age Differences} in {Inhibition Ability}. \emph{Journal of Experimental Psychology: Learning, Memory, and Cognition}. Retrieved from \url{http://dx.doi.org/10.1037/xlm0000450}
+
+\bibitem[\citeproctext]{ref-Rouder.etal.2023}
+Rouder, J. N., Chavez de la Peña, A. F., Mehrvarz, M., \& Vandekerckhove, J. (2023, December 21). \emph{On {Cronbach}'s merger: {Why} experiments may not be suitable for measuring individual differences}. doi:\href{https://doi.org/10.31234/osf.io/8ktn6}{10.31234/osf.io/8ktn6}
+
+\bibitem[\citeproctext]{ref-Rouder.Haaf.2019}
+Rouder, J. N., \& Haaf, J. M. (2019). A psychometrics of individual differences in experimental tasks. \emph{Psychonomic Bulletin and Review}, \emph{26}(2), 452--467. Retrieved from \url{https://doi.org/10.3758/s13423-018-1558-y}
+
+\bibitem[\citeproctext]{ref-Rouder.Lu.2005}
+Rouder, J. N., \& Lu, J. (2005). An {Introduction} to {Bayesian Hierarchical Models} with an {Application} in the {Theory} of {Signal Detection}. \emph{Psychonomic Bulletin and Review}, \emph{12}, 573--604.
+
+\bibitem[\citeproctext]{ref-Rouder.Mehrvarz.2024}
+Rouder, J. N., \& Mehrvarz, M. (2024). Hierarchical-{Model Insights} for {Planning} and {Interpreting Individual-Difference Studies} of {Cognitive Abilities}. \emph{Current Directions in Psychological Science}, \emph{33}(2), 128--135. doi:\href{https://doi.org/10.1177/09637214231220923}{10.1177/09637214231220923}
+
+\bibitem[\citeproctext]{ref-Rouder.Mehrvarz.2026}
+Rouder, J. N., \& Mehrvarz, M. (2026). Random-effects psychophysics for studying individual differences in perception and cognition. \emph{Psychonomic Bulletin \& Review}, \emph{33}(5), 144. doi:\href{https://doi.org/10.3758/s13423-026-02890-y}{10.3758/s13423-026-02890-y}
+
+\bibitem[\citeproctext]{ref-Rouder.etal.2026}
+Rouder, J. N., Mehrvarz, M., \& Schnuerch, M. (2026). The role of reliability in experiments. \emph{British Journal of Mathematical and Statistical Psychology}, bmsp.70042. doi:\href{https://doi.org/10.1111/bmsp.70042}{10.1111/bmsp.70042}
+
+\bibitem[\citeproctext]{ref-Schielzeth.etal.2020}
+Schielzeth, H., Dingemanse, N. J., Nakagawa, S., Westneat, D. F., Allegue, H., Teplitsky, C., \ldots{} Araya‐Ajoy, Y. G. (2020). Robustness of linear mixed‐effects models to violations of distributional assumptions. \emph{Methods in Ecology and Evolution}, \emph{11}(9), 1141--1152. doi:\href{https://doi.org/10.1111/2041-210X.13434}{10.1111/2041-210X.13434}
+
+\bibitem[\citeproctext]{ref-Schonbrodt.Perugini.2013}
+Schönbrodt, F. D., \& Perugini, M. (2013). At what sample size do correlations stabilize? \emph{Journal of Research in Personality}, \emph{47}(5), 609--612. doi:\href{https://doi.org/10.1016/j.jrp.2013.05.009}{10.1016/j.jrp.2013.05.009}
+
+\bibitem[\citeproctext]{ref-Spearman.1904a}
+Spearman, C. (1904). The {Proof} and {Measurement} of {Association} between {Two Things}. \emph{American Journal of Psychology}, \emph{15}, 72--101. Retrieved from \url{https://www.jstor.org/stable/pdf/1412159.pdf?refreqid=excelsior\%3Af2a400c0643864ecfb26464f09f022ce}
+
+\bibitem[\citeproctext]{ref-Thomas.Ross.1980}
+Thomas, E. A. C., \& Ross, B. (1980). On appropriate procedures for combining probability distributions within the same family. \emph{Journal of Mathematical Psychology}, \emph{21}, 136--152.
+
+\bibitem[\citeproctext]{ref-Vehtari.etal.2021}
+Vehtari, A., Gelman, A., Simpson, D., Carpenter, B., \& Bürkner, P.-C. (2021). Rank-{Normalization}, {Folding}, and {Localization}: {An Improved Rˆ} for {Assessing Convergence} of {MCMC} (with {Discussion}). \emph{Bayesian Analysis}, \emph{16}(2), 667--718. doi:\href{https://doi.org/10.1214/20-BA1221}{10.1214/20-BA1221}
+
+\bibitem[\citeproctext]{ref-White.1980}
+White, H. (1980). A heteroskedasticity-consistent covariance matrix estimator and a direct test for heteroskedasticity. \emph{Econometrica: Journal of the Econometric Society}, 817--838. Retrieved from \url{https://www.jstor.org/stable/1912934?casa_token=MM7ro0RuhFoAAAAA:QIh_KPo7f6fbIxDNBFNuJo4u7oTtRV29JJ5k_h5cpp4qwWcZdxswlQpOe5ne1FJf4G5uPhSSZIN_FbxOB0Nff_D_dyNUmcP92Uhxv_sny3C5O3Ygsf7P}
+
+\bibitem[\citeproctext]{ref-Yang.Rouder.2025}
+Yang, S., \& Rouder, J. N. (2025, October 4). \emph{Estimating {Correlations Across Tasks In Experimental Psychology}}. doi:\href{https://doi.org/10.31234/osf.io/jen65_v1}{10.31234/osf.io/jen65\_v1}
+
+\end{CSLReferences}
+
+
+\end{document}

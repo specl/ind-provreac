@@ -1,0 +1,165 @@
+Simulation Model:
+
+Let $Y_{ijk\ell}$ denote an observation for the $i$th individual, $i=1,\ldots,I$, the $j$th task, $j=1,2$, the $k$th condition, $k=1,2$, and $\ell$th replicate, $\ell=1,\ldots,L_{ijk}$.  
+
+Data Model:
+$$
+Y_{ijk\ell} \sim \mbox{Normal}(\alpha_{ij}+x_k\theta_{ij},\tau^2_j)
+$$
+where $x_k=-.5,.5$ for $k=1,2$, respectively.  
+
+Latent Model:
+$$
+\begin{pmatrix} \theta_{i1} \\ \theta_{i2} \end{pmatrix} \sim N_2(\pmb{\mu},\pmb{\Sigma}).
+$$
+
+Priors are as previous.
+
+New Model is:
+
+```{r}
+library(R2jags)
+runSim = function(datC, prior, M){
+  I = max(datC$sub)
+  x <- c(-0.5, 0.5)
+
+  designList <- list(datC$sub, datC$task, datC$cond)
+
+  n    <- tapply(datC$y, designList, length)
+  ybar <- tapply(datC$y, designList, mean)
+
+  cellMeans <- ave(datC$y, datC$sub, datC$task, datC$cond, FUN = mean)
+  SSE       <- tapply((datC$y - cellMeans)^2, designList[1:2], sum)
+
+  setup <- list(
+    x    = x,
+    I    = I,
+    n    = n,
+    ybar = ybar,
+    SSE  = SSE
+  )
+
+  mod = "
+  model {
+    for (i in 1:I) {
+      for (j in 1:2) {
+        for (k in 1:2) {
+          ybar[i, j, k] ~ dnorm(alpha[i, j] + x[k] * theta[i, j], n[i, j, k] * pTau2[j])
+        }
+        SSE[i, j] ~ dgamma(0.5 * (n[i, j, 1] + n[i, j, 2] - 2), 0.5 * pTau2[j])
+        alpha[i, j] ~ dnorm(aA[j], 1 / bA[j]^2)
+      }
+      theta[i, 1:2] ~ dmnorm(mu, omega)
+    }
+    # Group-level priors
+    for (j in 1:2) {
+      mu[j]    ~ dnorm(a[j], 1 / b[j]^2)
+      pTau2[j] ~ dgamma(0.5, 0.5 * 150^2)
+    }
+
+    omega ~ dscaled.wishart(S, 2)
+  }"
+
+  pars = c("theta", "mu", "omega")
+
+  return(jags(data       = c(setup, prior),
+              parameters = pars,
+              model.file = textConnection(mod),
+              n.chains   = 4,
+              n.iter     = M,
+              n.burnin   = M / 10,
+              n.thin     = 1,
+              progress.bar = "none",
+              DIC        = FALSE))
+}
+```
+
+
+Homogeneous Variance
+```{r}
+library(mvtnorm)
+I=200
+J=2
+K=2
+L=50
+
+sub=rep(1:I,each=J*K*L)
+task=rep(rep(1:J,each=K*L),I)
+cond=rep(rep(1:K,each=L),I*J)
+x=cond-3/2
+
+tMu=c(100,100)
+tSigma=matrix(ncol=2,c(28^2,28^2*.5,28^2*.5,28^2))
+tTau=c(100,100)
+tAlpha=matrix(nrow=I,ncol=J,700)
+```
+
+```{r}
+priorSIWall <- list(
+  a=rep(100,2),
+  b=rep(100,2),
+  aA=rep(700,2),
+  bA=rep(1000,2),
+  S=rep(30,2))
+```
+
+```{r}
+corCI = function(r, N, level = 0.5){
+  z  <- atanh(r)
+  se <- 1 / sqrt(N - 3)
+  q  <- qnorm(0.5 + level / 2)
+  tanh(z + c(-1, 1) * q * se)
+}
+```
+
+```{r}
+R=100
+simResultH=matrix(ncol=6,nrow=R)
+set.seed(123456)
+for (r in 1:R){
+  tTheta=rmvnorm(I,tMu,tSigma)
+  y=rnorm(I*J*K*L,tAlpha[cbind(sub,task)]+x*tTheta[cbind(sub,task)],tTau[task])
+  dat=data.frame(sub,task,cond,y)
+  m=tapply(y,list(sub,task,cond),mean)
+  eff=m[,,2]-m[,,1]
+  simResultH[r,1]=cor(eff)[1,2]
+  simResultH[r,2:3]=corCI(cor(eff)[1,2],I,.5)
+  out=runSim(dat,priorSIWall,1000)
+  pars=out$BUGSoutput$sims.list
+  M=dim(pars$omega)[1]
+  rho=1:M
+  for (m in 1:M){rho[m]=cov2cor(solve(pars$omega[m,,]))[1,2]}
+  simResultH[r,4]=mean(rho)
+  simResultH[r,5:6]=quantile(rho,c(.25,.75))
+}
+
+saveRDS(simResultH,file="simResultH.RDS")
+```
+
+
+Inhomogeneity
+
+
+```{r}
+R=100
+simResultIH=matrix(ncol=6,nrow=R)
+for (r in 1:R){
+  tTheta=rmvnorm(I,tMu,tSigma)
+  tTau=rnorm(I,100,22)
+  y=rnorm(I*J*K*L,tAlpha[cbind(sub,task)]+x*tTheta[cbind(sub,task)],tTau[sub])
+  dat=data.frame(sub,task,cond,y)
+  m=tapply(y,list(sub,task,cond),mean)
+  eff=m[,,2]-m[,,1]
+  simResultIH[r,1]=cor(eff)[1,2]
+  simResultIH[r,2:3]=corCI(cor(eff)[1,2],I,.5)
+  out=runSim(dat,priorSIWall,1000)
+  pars=out$BUGSoutput$sims.list
+  M=dim(pars$omega)[1]
+  rho=1:M
+  for (m in 1:M){rho[m]=cov2cor(solve(pars$omega[m,,]))[1,2]}
+  simResultIH[r,4]=mean(rho)
+  simResultIH[r,5:6]=quantile(rho,c(.25,.75))
+}
+
+saveRDS(simResultIH,file="simResultIH.RDS")
+```
